@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { isModifiedEvent, withBase } from '../utils/paths';
 import { usePortfolioAnalytics } from '../hooks/usePortfolioAnalytics';
@@ -203,7 +203,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
       {/* Mobile Overlay Menu — out of flow so closing never shifts layout or interrupts scroll-to-top */}
       <AnimatePresence initial={false}>
         {mobileMenuOpen && (
-          <motion.nav
+          <m.nav
             id="mobile-nav-menu"
             aria-label="Mobile navigation"
             initial={{ opacity: 0, y: -8 }}
@@ -239,7 +239,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 );
               })}
             </div>
-          </motion.nav>
+          </m.nav>
         )}
       </AnimatePresence>
     </header>

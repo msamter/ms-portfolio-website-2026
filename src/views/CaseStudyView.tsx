@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { CASE_STUDIES, CaseStudy } from '../data/projects';
+import { CASE_STUDIES, type CaseStudy } from '../data/caseStudies';
 import { ReadingProgressBar } from '../components/ReadingProgressBar';
 import { PhoneScrollTrack } from '../components/PhoneScrollTrack';
 import { LivePrototypeDemos } from '../components/LivePrototypeDemos';
@@ -9,7 +9,7 @@ import { isModifiedEvent, withBase } from '../utils/paths';
 import { usePortfolioAnalytics } from '../hooks/usePortfolioAnalytics';
 
 interface CaseStudyViewProps {
-  project: CaseStudy;
+  slug: string;
   onNavigate: (path: string) => void;
 }
 
@@ -27,6 +27,7 @@ const HeroSmartphoneShowcase: React.FC<{
   heroImages?: CaseStudy['heroImages'];
 }> = React.memo(({ projectTitle, heroImages }) => {
   const fullSrc = heroImages?.src ?? 'assets/wellbe-work-1604.webp';
+  const smallSrc = heroImages?.srcSmall;
   const fullWidth = heroImages?.width ?? 1604;
   const fullHeight = heroImages?.height ?? 902;
   const alt =
@@ -38,14 +39,20 @@ const HeroSmartphoneShowcase: React.FC<{
       aria-label={`${projectTitle} showcase`}
       className="relative z-0 flex w-full justify-center overflow-x-clip"
     >
-      <motion.div
+      <m.div
         initial={{ y: 88 }}
         animate={{ y: 0 }}
         transition={HERO_PUSHUP_TRANSITION}
-        className="relative w-[min(99vw,166svh,1780px)] shrink-0 will-change-transform"
+        className="relative w-[min(99vw,166svh,1780px)] shrink-0"
       >
         <img
           src={withBase(fullSrc)}
+          srcSet={
+            smallSrc
+              ? `${withBase(smallSrc)} 802w, ${withBase(fullSrc)} ${fullWidth}w`
+              : undefined
+          }
+          sizes={smallSrc ? '(max-width: 1780px) 99vw, 1780px' : undefined}
           alt={alt}
           width={fullWidth}
           height={fullHeight}
@@ -53,9 +60,9 @@ const HeroSmartphoneShowcase: React.FC<{
           fetchPriority="high"
           decoding="async"
           style={{ aspectRatio: `${fullWidth} / ${fullHeight}` }}
-          className="pointer-events-none block h-auto w-full select-none -mt-[5.61%] -mb-[2.25%] drop-shadow-[0_18px_36px_rgba(14,14,14,0.14)]"
+          className="pointer-events-none block h-auto w-full select-none -mt-[5.61%] -mb-[2.25%] sm:drop-shadow-[0_16px_28px_rgba(14,14,14,0.12)]"
         />
-      </motion.div>
+      </m.div>
     </section>
   );
 });
@@ -87,7 +94,7 @@ const SectionVisualAsset: React.FC<{
         decoding="async"
         className={
           image.variant === 'phone'
-            ? 'block h-full w-full object-contain drop-shadow-[0_18px_36px_rgba(14,14,14,0.14)]'
+            ? 'block h-full w-full object-contain sm:drop-shadow-[0_16px_28px_rgba(14,14,14,0.12)]'
             : 'block h-full w-full object-cover'
         }
         style={computedAspectRatio ? { aspectRatio: computedAspectRatio } : undefined}
@@ -99,15 +106,16 @@ const SectionVisualAsset: React.FC<{
 SectionVisualAsset.displayName = 'SectionVisualAsset';
 
 export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
-  project,
+  slug,
   onNavigate,
 }) => {
   const { trackExternalLinkClick, trackWorkProjectClick } = usePortfolioAnalytics();
   const articleRef = useRef<HTMLElement | null>(null);
-  const currentIndex = CASE_STUDIES.findIndex((p) => p.slug === project.slug);
+  const currentIndex = CASE_STUDIES.findIndex((p) => p.slug === slug);
+  const project = CASE_STUDIES[currentIndex >= 0 ? currentIndex : 0];
   const nextProject =
     CASE_STUDIES.length > 1
-      ? CASE_STUDIES[(currentIndex + 1) % CASE_STUDIES.length]
+      ? CASE_STUDIES[(Math.max(0, currentIndex) + 1) % CASE_STUDIES.length]
       : null;
 
   return (
@@ -121,7 +129,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
             : 'relative z-10 mx-auto flex min-h-[max(200px,calc(100svh_-_58px_-_min(108vw,180svh,1920px)_*_0.2156))] max-w-[1100px] flex-col justify-center px-5 py-6 text-center sm:px-10'
         }
       >
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={HERO_TRANSITION}
@@ -139,7 +147,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
           <p className="mt-4 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-muted sm:mt-5 sm:text-[0.71875rem]">
             {project.microLabel}
           </p>
-        </motion.div>
+        </m.div>
       </header>
 
       {/* Full-Width 4-Smartphone Hero Showcase (Case Study page only) */}
@@ -568,7 +576,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
                     {sectionContent}
                   </section>
                 ) : (
-                  <motion.section
+                  <m.section
                     aria-labelledby={`${project.slug}-${section.id}`}
                     initial={{ opacity: 0, y: 12 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -577,7 +585,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
                     className={sectionClasses}
                   >
                     {sectionContent}
-                  </motion.section>
+                  </m.section>
                 )}
               </React.Fragment>
             );

@@ -118,7 +118,7 @@
     <link
       rel="icon"
       type="image/webp"
-      sizes="1254x1254"
+      sizes="400x400"
       href="%BASE_URL%assets/favicon-grey.webp"
     />
     <link
@@ -149,6 +149,17 @@
       href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;900&display=swap"
       rel="stylesheet"
     />
+    <style>
+      @font-face {
+        font-family: "Grith";
+        src:
+          url("%BASE_URL%fonts/Grith.woff2") format("woff2"),
+          url("%BASE_URL%fonts/Grith.woff") format("woff");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+    </style>
     <script>
       (function () {
         var base = '%BASE_URL%';
@@ -201,6 +212,8 @@
             as: 'image',
             type: 'image/webp',
             href: base + 'assets/wellbe-home-1604.webp',
+            imagesrcset: base + 'assets/wellbe-home-802.webp 802w, ' + base + 'assets/wellbe-home-1604.webp 1604w',
+            imagesizes: '(max-width: 640px) calc(100vw - 2.5rem), (max-width: 1180px) calc(100vw - 5rem), 1020px',
             fetchpriority: 'high',
           });
         } else if (
@@ -212,6 +225,8 @@
             as: 'image',
             type: 'image/webp',
             href: base + 'assets/wellbe-work-1604.webp',
+            imagesrcset: base + 'assets/wellbe-work-802.webp 802w, ' + base + 'assets/wellbe-work-1604.webp 1604w',
+            imagesizes: '(max-width: 1780px) 99vw, 1780px',
             fetchpriority: 'high',
           });
         }

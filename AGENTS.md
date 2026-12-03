@@ -8,7 +8,7 @@ This file defines the architecture, design tokens, accessibility requirements, i
 
 - **Core:** React 19 (`react` / `react-dom` ^19), TypeScript (`target: ES2022`, `jsx: react-jsx`), Vite 8 (Rolldown bundler).
 - **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` and `@import "tailwindcss";` + `@theme` in `src/index.css`. There is no `tailwind.config.*` file—define all design tokens in `src/index.css`.
-- **Animation:** `motion` v12 (`import { ... } from 'motion/react'`). Do **not** import from `framer-motion`.
+- **Animation:** `motion` v12 (`import { m, ... } from 'motion/react'`) inside `<LazyMotion features={domAnimation} strict>` in `src/App.tsx`. Use `m.*` components (do **not** import full `motion` or anything from `framer-motion`).
 - **Icons:** `lucide-react` (custom inline SVGs are used only for bespoke marks like `AccessibilityMark` and `ProtonMailIcon`).
 - **Hosting & Telemetry:** Vercel (`vercel.json`), `@vercel/analytics`, `@vercel/speed-insights`.
 - **Package Manager & Scripts:** `bun.lock` is committed; standard scripts run via `npm` or `bun`:
@@ -29,12 +29,12 @@ This file defines the architecture, design tokens, accessibility requirements, i
 - If adding routes or case studies, keep `SITE_ROUTES` (`vite.config.ts`), `vercel.json` redirects/rewrites, dynamic `<head>` metadata + JSON-LD (`src/App.tsx`), and `index.html` in sync.
 
 ### Key Files
-- `src/index.css` — `@font-face`, `@theme` tokens, accessibility theme overrides, and editorial utility classes.
-- `src/App.tsx` — SPA router, `<MotionConfig>`, skip links, SEO/JSON-LD sync, email copy toast.
+- `src/index.css` — `"Grith Fallback"` `@font-face`, `@theme` tokens, accessibility theme overrides, and editorial utility classes (primary `"Grith"` `@font-face` lives in `index.html` so `%BASE_URL%` resolves under subpath builds).
+- `src/App.tsx` — SPA router, `<LazyMotion>`, `<MotionConfig>`, `RouteErrorBoundary`, skip links, SEO/JSON-LD sync, email copy toast.
 - `src/context/AccessibilityContext.tsx` & `src/components/AccessibilityControls.tsx` — Persistent a11y preferences (`localStorage` key `ms-accessibility-v1`) and settings dialog.
 - `src/components/LivePrototypeDemos.tsx` — Sandboxed mobile & Wear OS live prototype embeds with static WebP fallbacks.
 - `src/components/PhoneScrollTrack.tsx` — Sticky vertical-to-horizontal carousel with reduced-motion / short-viewport snap fallback.
-- `src/data/projects.ts` — Case study structured content, slides, Q&A, and `CONTACT_EMAIL`.
+- `src/data/projects.ts` & `src/data/caseStudies.ts` — Lightweight project summaries, Q&A, and `CONTACT_EMAIL` (`projects.ts`) split from lazy-loaded full case study sections and slides (`caseStudies.ts`).
 - `src/hooks/usePortfolioAnalytics.ts` — Safe Vercel Analytics event wrapper.
 
 ---

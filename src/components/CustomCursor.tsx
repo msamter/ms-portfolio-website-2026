@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useMotionValue } from 'motion/react';
+import { m, useMotionValue } from 'motion/react';
 import { useAccessibility } from '../context/AccessibilityContext';
 
 type CursorMode = 'default' | 'pointer' | 'project';
@@ -43,12 +43,11 @@ function resolveCursorMode(target: EventTarget | null): CursorMode {
 }
 
 export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
-  const { settings } = useAccessibility();
+  const { settings, systemReducedMotion } = useAccessibility();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [mode, setMode] = useState<CursorMode>('default');
-  const [systemReducedMotion, setSystemReducedMotion] = useState(false);
 
   const visibleRef = useRef(false);
   const pressedRef = useRef(false);
@@ -63,20 +62,15 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
 
     const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
     const syncEnvironment = () => {
       setEnabled(finePointerQuery.matches);
-      setSystemReducedMotion(motionQuery.matches);
     };
 
     syncEnvironment();
     finePointerQuery.addEventListener('change', syncEnvironment);
-    motionQuery.addEventListener('change', syncEnvironment);
 
     return () => {
       finePointerQuery.removeEventListener('change', syncEnvironment);
-      motionQuery.removeEventListener('change', syncEnvironment);
     };
   }, []);
 
@@ -112,14 +106,27 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
       target instanceof Element &&
       (target.tagName === 'IFRAME' || Boolean(target.closest('[data-native-cursor="true"]')));
 
+    const hideCursor = () => {
+      lastTargetRef.current = null;
+      if (visibleRef.current) {
+        visibleRef.current = false;
+        setVisible(false);
+      }
+      if (pressedRef.current) {
+        pressedRef.current = false;
+        setPressed(false);
+      }
+      if (modeRef.current !== 'default') {
+        modeRef.current = 'default';
+        setMode('default');
+      }
+    };
+
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
 
       if (isNativeCursorTarget(e.target)) {
-        if (visibleRef.current) {
-          visibleRef.current = false;
-          setVisible(false);
-        }
+        hideCursor();
         return;
       }
 
@@ -141,9 +148,27 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
       }
     };
 
+    // Hide immediately when crossing into a cross-origin iframe or leaving the document viewport
+    const handlePointerOver = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (isNativeCursorTarget(e.target)) {
+        hideCursor();
+      }
+    };
+
+    const handlePointerOut = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (e.relatedTarget === null || isNativeCursorTarget(e.relatedTarget)) {
+        hideCursor();
+      }
+    };
+
     const handlePointerDown = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      if (isNativeCursorTarget(e.target)) return;
+      if (isNativeCursorTarget(e.target)) {
+        hideCursor();
+        return;
+      }
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
       if (!pressedRef.current) {
@@ -160,23 +185,8 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
     };
 
     const handleScroll = () => {
+      if (!visibleRef.current && modeRef.current === 'default') return;
       lastTargetRef.current = null;
-      if (modeRef.current !== 'default') {
-        modeRef.current = 'default';
-        setMode('default');
-      }
-    };
-
-    const handleResetVisibility = () => {
-      lastTargetRef.current = null;
-      if (visibleRef.current) {
-        visibleRef.current = false;
-        setVisible(false);
-      }
-      if (pressedRef.current) {
-        pressedRef.current = false;
-        setPressed(false);
-      }
       if (modeRef.current !== 'default') {
         modeRef.current = 'default';
         setMode('default');
@@ -194,22 +204,26 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerover', handlePointerOver, { passive: true });
+    window.addEventListener('pointerout', handlePointerOut, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
     window.addEventListener('pointercancel', handlePointerUp, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('blur', handleResetVisibility);
-    document.documentElement.addEventListener('mouseleave', handleResetVisibility);
+    window.addEventListener('blur', hideCursor);
+    document.documentElement.addEventListener('mouseleave', hideCursor);
     document.documentElement.addEventListener('mouseenter', handleMouseEnter);
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerover', handlePointerOver);
+      window.removeEventListener('pointerout', handlePointerOut);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('blur', handleResetVisibility);
-      document.documentElement.removeEventListener('mouseleave', handleResetVisibility);
+      window.removeEventListener('blur', hideCursor);
+      document.documentElement.removeEventListener('mouseleave', hideCursor);
       document.documentElement.removeEventListener('mouseenter', handleMouseEnter);
     };
   }, [enabled, mouseX, mouseY]);
@@ -223,7 +237,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
   const scale = pressed ? 0.5 : mode === 'project' ? 1 : mode === 'pointer' ? 0.875 : 0.75;
 
   return createPortal(
-    <motion.div
+    <m.div
       aria-hidden="true"
       style={{
         x: mouseX,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
+import { m, useScroll, useSpring } from 'motion/react';
 import { useAccessibility } from '../context/AccessibilityContext';
 
 interface ReadingProgressBarProps {
@@ -15,8 +15,8 @@ const SPRING_CONFIG = {
 export const ReadingProgressBar: React.FC<ReadingProgressBarProps> = ({
   targetRef,
 }) => {
-  const { settings } = useAccessibility();
-  const prefersReducedMotion = Boolean(useReducedMotion()) || settings.reduceMotion;
+  const { settings, systemReducedMotion } = useAccessibility();
+  const prefersReducedMotion = systemReducedMotion || settings.reduceMotion;
   const { scrollYProgress } = useScroll({
     target: targetRef,
     offset: ['start 68px', 'end end'],
@@ -30,7 +30,7 @@ export const ReadingProgressBar: React.FC<ReadingProgressBarProps> = ({
       aria-hidden="true"
       className="pointer-events-none fixed top-0 left-0 right-0 z-50 h-[2.5px] bg-hairline/45"
     >
-      <motion.div
+      <m.div
         className="h-full w-full origin-left bg-ink will-change-transform"
         style={{ scaleX }}
       />

@@ -1,9 +1,9 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { Check, Mail } from 'lucide-react';
-import { CASE_STUDIES, CONTACT_EMAIL } from './data/projects';
+import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
+import { Check, Mail, RotateCcw } from 'lucide-react';
+import { CONTACT_EMAIL, PROJECT_SUMMARIES } from './data/projects';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomeView } from './views/HomeView';
@@ -19,6 +19,73 @@ const CaseStudyView = lazy(() =>
 const NotFoundView = lazy(() =>
   import('./views/NotFoundView').then((mod) => ({ default: mod.NotFoundView }))
 );
+
+interface RouteErrorBoundaryProps {
+  resetKey: string;
+  onNavigateHome: () => void;
+  children: ReactNode;
+}
+
+interface RouteErrorBoundaryState {
+  hasError: boolean;
+}
+
+class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBoundaryState> {
+  state: RouteErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): RouteErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: RouteErrorBoundaryProps): void {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo): void {
+    // Error UI provides safe reload / home navigation recovery
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          role="alert"
+          className="mx-auto flex min-h-[60dvh] max-w-[540px] flex-col items-center justify-center px-5 py-16 text-center"
+        >
+          <h1 className="text-[1.5rem] sm:text-[1.85rem] font-medium tracking-[-0.02em] text-ink">
+            Something went wrong loading this view
+          </h1>
+          <p className="mt-3 text-[0.96875rem] leading-[1.6] text-ink-body">
+            The page may have updated since your last visit. Reload to fetch the latest version or return home.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex min-h-[44px] items-center gap-2 bg-accent-bg px-5 py-2.5 text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-accent-fg transition-colors duration-150 hover:bg-accent-bg-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            >
+              <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
+              <span>Reload Page</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false });
+                this.props.onNavigateHome();
+              }}
+              className="inline-flex min-h-[44px] items-center justify-center px-3 text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-ink editorial-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const PAGE_TRANSITION = { duration: 0.16, ease: [0.22, 1, 0.36, 1] as const };
 const TOAST_TRANSITION = { duration: 0.16, ease: [0.22, 1, 0.36, 1] as const };
@@ -143,16 +210,24 @@ function AppContent() {
 
     if (target === '/#selected-work' || target === '/#about') {
       const anchorAction = target === '/#selected-work' ? 'selected-work' : 'about';
+      const anchorHash = target === '/#selected-work' ? '#selected-work' : '#about';
       const targetId = target === '/#selected-work' ? 'selected-work' : 'about-heading';
       if (currentPath !== '/') {
         try {
-          window.history.pushState({}, '', withBase('/'));
+          window.history.pushState({}, '', `${withBase('/')}${anchorHash}`);
         } catch {
           // Ignore history restrictions in sandboxed frames
         }
         pendingScrollActionRef.current = anchorAction;
         setRoute('/');
       } else {
+        if (window.location.hash !== anchorHash) {
+          try {
+            window.history.replaceState({}, '', `${withBase('/')}${window.location.search}${anchorHash}`);
+          } catch {
+            // Ignore history restrictions in sandboxed frames
+          }
+        }
         const el = document.getElementById(targetId);
         el?.scrollIntoView({ behavior: getPreferredSmoothScroll(), block: 'start' });
       }
@@ -206,13 +281,17 @@ function AppContent() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Canonicalize legacy URLs in the address bar (e.g., /work, /work/wellbe -> /Work)
+  // Canonicalize legacy URLs in the address bar (e.g., /work, /work/wellbe -> /Work) while preserving query/hash
   useEffect(() => {
     const rawPath = stripBase(window.location.pathname);
     const canonicalPath = normalizePath(rawPath);
     if (canonicalPath !== rawPath) {
       try {
-        window.history.replaceState({}, '', withBase(canonicalPath));
+        window.history.replaceState(
+          {},
+          '',
+          `${withBase(canonicalPath)}${window.location.search}${window.location.hash}`
+        );
       } catch {
         // Ignore history restrictions in sandboxed frames
       }
@@ -289,12 +368,12 @@ function AppContent() {
   const isHome = route === '/';
   const workSlug =
     route === PRIMARY_WORK_ROUTE
-      ? CASE_STUDIES[0]?.slug ?? 'wellbe'
+      ? PROJECT_SUMMARIES[0]?.slug ?? 'wellbe'
       : route.startsWith('/work/')
       ? route.slice('/work/'.length)
       : null;
   const matchedProject = workSlug
-    ? CASE_STUDIES.find((p) => p.slug === workSlug) ?? null
+    ? PROJECT_SUMMARIES.find((p) => p.slug === workSlug) ?? null
     : null;
   const isNotFound = !isHome && !matchedProject;
 
@@ -409,113 +488,119 @@ function AppContent() {
     : 'not-found';
 
   return (
-    <MotionConfig reducedMotion={settings.reduceMotion ? 'always' : 'user'}>
-      <Analytics />
-      <SpeedInsights route={route} />
-      {!settings.nativeCursor && <CustomCursor route={route} />}
-      <div className="min-h-dvh overflow-x-clip bg-alabaster text-ink flex flex-col">
-        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-          {routeAnnouncement}
-        </div>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-accent-bg focus:px-4 focus:py-2.5 focus:text-[0.71875rem] focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-accent-fg focus:outline-2 focus:outline-offset-2 focus:outline-focus"
-        >
-          Skip to main content
-        </a>
-        <button
-          type="button"
-          onClick={(e) => openPanel(e.currentTarget)}
-          className="sr-only focus:not-sr-only focus:fixed focus:top-14 focus:left-3 sm:focus:top-3 sm:focus:left-[14.5rem] focus:z-[60] focus:bg-accent-bg focus:px-4 focus:py-2.5 focus:text-[0.71875rem] focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-accent-fg focus:outline-2 focus:outline-offset-2 focus:outline-focus"
-        >
-          Accessibility settings
-        </button>
-        {!isNotFound && (
-          <Navbar
-            currentRoute={route}
-            onNavigate={navigate}
-          />
-        )}
-
-        <AnimatePresence
-          mode="wait"
-          initial={false}
-          onExitComplete={performPendingScroll}
-        >
-          <motion.div
-            key={viewKey}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={PAGE_TRANSITION}
-            className="flex-1 flex flex-col"
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion={settings.reduceMotion ? 'always' : 'user'}>
+        <Analytics />
+        <SpeedInsights route={route} />
+        {!settings.nativeCursor && <CustomCursor route={route} />}
+        <div className="min-h-dvh overflow-x-clip bg-alabaster text-ink flex flex-col">
+          <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {routeAnnouncement}
+          </div>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-accent-bg focus:px-4 focus:py-2.5 focus:text-[0.71875rem] focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-accent-fg focus:outline-2 focus:outline-offset-2 focus:outline-focus"
           >
-            {isHome && (
-              <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-                <HomeView onNavigate={navigate} />
-              </main>
-            )}
-
-            {matchedProject && (
-              <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-                <Suspense fallback={<div className="min-h-dvh" />}>
-                  <CaseStudyView project={matchedProject} onNavigate={navigate} />
-                </Suspense>
-              </main>
-            )}
-
-            {isNotFound && (
-              <Suspense fallback={<div id="main-content" tabIndex={-1} className="min-h-dvh focus:outline-none" />}>
-                <NotFoundView onNavigate={navigate} />
-              </Suspense>
-            )}
-          </motion.div>
-        </AnimatePresence>
-
-        {!isNotFound && (
-          <Footer onEmailClick={handleEmailClick} />
-        )}
-
-        <AccessibilityControls />
-
-        {/* Quiet Editorial Email Toast */}
-        <AnimatePresence>
-          {toastVisible && (
-            <motion.div
-              role="status"
-              aria-live="polite"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={TOAST_TRANSITION}
-              className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border border-hairline bg-accent-bg px-4 py-2.5 text-[0.78125rem] text-accent-fg shadow-md lg:bottom-[calc(1.25rem+env(safe-area-inset-bottom))]"
-            >
-              <span className="inline-flex items-center gap-2 break-all sm:whitespace-nowrap">
-                <Check size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
-                <span>{toastMessage}</span>
-              </span>
-              <span className="hidden sm:inline-block h-3.5 w-px bg-hairline/50" aria-hidden="true" />
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                onClick={() =>
-                  trackExternalLinkClick({
-                    label: 'Open Mail',
-                    url: `mailto:${CONTACT_EMAIL}`,
-                    location: 'email_toast',
-                    category: 'contact',
-                    interaction: 'open',
-                  })
-                }
-                className="inline-flex min-h-[44px] -my-2 items-center gap-1.5 whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-accent-fg/85 hover:text-accent-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-fg"
-              >
-                <Mail size={12} strokeWidth={1.75} aria-hidden="true" />
-                <span>Open Mail</span>
-              </a>
-            </motion.div>
+            Skip to main content
+          </a>
+          <button
+            type="button"
+            onClick={(e) => openPanel(e.currentTarget)}
+            className="sr-only focus:not-sr-only focus:fixed focus:top-14 focus:left-3 sm:focus:top-3 sm:focus:left-[14.5rem] focus:z-[60] focus:bg-accent-bg focus:px-4 focus:py-2.5 focus:text-[0.71875rem] focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-accent-fg focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+          >
+            Accessibility settings
+          </button>
+          {!isNotFound && (
+            <Navbar
+              currentRoute={route}
+              onNavigate={navigate}
+            />
           )}
-        </AnimatePresence>
-      </div>
-    </MotionConfig>
+
+          <AnimatePresence
+            mode="wait"
+            initial={false}
+            onExitComplete={performPendingScroll}
+          >
+            <m.div
+              key={viewKey}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={PAGE_TRANSITION}
+              className="flex-1 flex flex-col"
+            >
+              {isHome && (
+                <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+                  <HomeView onNavigate={navigate} />
+                </main>
+              )}
+
+              {matchedProject && (
+                <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+                  <RouteErrorBoundary resetKey={route} onNavigateHome={() => navigate('/')}>
+                    <Suspense fallback={<div className="min-h-dvh" />}>
+                      <CaseStudyView slug={matchedProject.slug} onNavigate={navigate} />
+                    </Suspense>
+                  </RouteErrorBoundary>
+                </main>
+              )}
+
+              {isNotFound && (
+                <RouteErrorBoundary resetKey={route} onNavigateHome={() => navigate('/')}>
+                  <Suspense fallback={<div id="main-content" tabIndex={-1} className="min-h-dvh focus:outline-none" />}>
+                    <NotFoundView onNavigate={navigate} />
+                  </Suspense>
+                </RouteErrorBoundary>
+              )}
+            </m.div>
+          </AnimatePresence>
+
+          {!isNotFound && (
+            <Footer onEmailClick={handleEmailClick} />
+          )}
+
+          <AccessibilityControls />
+
+          {/* Quiet Editorial Email Toast */}
+          <AnimatePresence>
+            {toastVisible && (
+              <m.div
+                role="status"
+                aria-live="polite"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={TOAST_TRANSITION}
+                className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border border-hairline bg-accent-bg px-4 py-2.5 text-[0.78125rem] text-accent-fg shadow-md lg:bottom-[calc(1.25rem+env(safe-area-inset-bottom))]"
+              >
+                <span className="inline-flex items-center gap-2 break-all sm:whitespace-nowrap">
+                  <Check size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                  <span>{toastMessage}</span>
+                </span>
+                <span className="hidden sm:inline-block h-3.5 w-px bg-hairline/50" aria-hidden="true" />
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  onClick={() =>
+                    trackExternalLinkClick({
+                      label: 'Open Mail',
+                      url: `mailto:${CONTACT_EMAIL}`,
+                      location: 'email_toast',
+                      category: 'contact',
+                      interaction: 'open',
+                    })
+                  }
+                  className="inline-flex min-h-[44px] -my-2 items-center gap-1.5 whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-accent-fg/85 hover:text-accent-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-fg"
+                >
+                  <Mail size={12} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Open Mail</span>
+                </a>
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { isModifiedEvent, withBase } from '../utils/paths';
 
 interface NotFoundViewProps {
@@ -16,7 +16,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({ onNavigate }) => {
       className="flex min-h-dvh w-full flex-col items-center justify-between bg-alabaster px-5 pt-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))] text-center focus:outline-none sm:px-6"
     >
       <div className="flex flex-1 flex-col items-center justify-center">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={FADE_UP_TRANSITION}
@@ -42,7 +42,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({ onNavigate }) => {
               BACK TO HOME
             </a>
           </div>
-        </motion.div>
+        </m.div>
       </div>
 
       <p className="mt-10 text-[0.71875rem] font-normal tracking-[0.04em] text-muted tabular-nums">

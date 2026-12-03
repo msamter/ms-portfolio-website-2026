@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { motion } from 'motion/react';
-import { CASE_STUDIES, QA_ITEMS } from '../data/projects';
+import { m } from 'motion/react';
+import { PROJECT_SUMMARIES, QA_ITEMS } from '../data/projects';
 import { FitDisplayHeadline } from '../components/FitDisplayHeadline';
 import { BackspaceText } from '../components/BackspaceText';
 import { isModifiedEvent, withBase } from '../utils/paths';
@@ -22,12 +22,33 @@ const INTRO_PHRASES = [
 ];
 
 function getWellbeHeroPath(): string {
-  return CASE_STUDIES[0]?.heroImages?.src ?? 'assets/wellbe-work-1604.webp';
+  const hero = PROJECT_SUMMARIES[0]?.heroImages;
+  if (
+    hero?.srcSmall &&
+    typeof window !== 'undefined' &&
+    window.innerWidth * (window.devicePixelRatio || 1) <= 802
+  ) {
+    return hero.srcSmall;
+  }
+  return hero?.src ?? 'assets/wellbe-work-1604.webp';
+}
+
+function shouldSkipIdlePrefetch(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const conn = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  if (!conn) return false;
+  return Boolean(
+    conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g'
+  );
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
   const { trackWorkProjectClick } = usePortfolioAnalytics();
-  const featuredProject = CASE_STUDIES[0];
+  const featuredProject = PROJECT_SUMMARIES[0];
   const prefetchedCaseStudyHero = useRef(false);
 
   const prefetchCaseStudyHero = useCallback(() => {
@@ -42,9 +63,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
     }
   }, []);
 
-  // Quietly warm the lightweight WELLBE+ hero WebP after Home paint so navigating feels instant on mobile & desktop
+  // Quietly warm the WELLBE+ hero WebP after Home paint unless user has Save-Data or slow-2g active
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || shouldSkipIdlePrefetch()) return;
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
@@ -61,7 +82,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
     <div className="w-full">
       {/* Hero Headline & Tagline */}
       <section className="mx-auto max-w-[1100px] px-5 pt-8 sm:px-10 sm:pt-14 md:pt-16">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={HERO_TRANSITION}
@@ -75,7 +96,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             reservedAspectRatio={3.948}
           />
 
-          <p className="mt-8 sm:mt-11 min-h-[3.2em] sm:min-h-[1.6em] text-[1rem] sm:text-[1.08rem] leading-[1.45] font-medium tracking-[-0.01em] text-ink">
+          <p className="mt-8 sm:mt-11 text-[1rem] sm:text-[1.08rem] leading-[1.45] font-medium tracking-[-0.01em] text-ink">
             <BackspaceText
               phrases={INTRO_PHRASES}
               typeSpeed={44}
@@ -87,7 +108,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               hideCursorOnComplete={true}
             />
           </p>
-        </motion.div>
+        </m.div>
       </section>
 
       {/* Framed UX Case Study Aligned With Navbar */}
@@ -130,6 +151,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             >
               <img
                 src={withBase('assets/wellbe-home-1604.webp')}
+                srcSet={`${withBase('assets/wellbe-home-802.webp')} 802w, ${withBase('assets/wellbe-home-1604.webp')} 1604w`}
+                sizes="(max-width: 640px) calc(100vw - 2.5rem), (max-width: 1180px) calc(100vw - 5rem), 1020px"
                 alt="WELLBE+ mobile Quick Check-In interface beside the Wear OS circular emotion grid watch face"
                 width={1604}
                 height={902}
@@ -164,7 +187,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           {/* Small Divider 1: After Case Study, Before Editorial Intro */}
           <hr className="border-0 h-px w-full bg-hairline" />
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT_ONCE}
@@ -192,13 +215,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Small Divider 2: Beneath Skills & Services / Education */}
           <hr className="my-14 sm:my-16 border-0 h-px w-full bg-hairline" />
 
           {/* About Section */}
-          <motion.section
+          <m.section
             aria-labelledby="about-heading"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -219,13 +242,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 responsive builds.
               </p>
             </div>
-          </motion.section>
+          </m.section>
 
           {/* Small Divider 3: Beneath Summary */}
           <hr className="my-14 sm:my-16 border-0 h-px w-full bg-hairline" />
 
           {/* Q&A Section */}
-          <motion.section
+          <m.section
             aria-labelledby="qa-heading"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -255,7 +278,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 );
               })}
             </div>
-          </motion.section>
+          </m.section>
         </div>
       </div>
     </div>

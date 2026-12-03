@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   type MotionValue,
-  motion,
+  m,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from 'motion/react';
@@ -323,15 +322,23 @@ const StickyPhoneScrollTrack: React.FC<{
     eagerLoad,
   }) => {
     const trackOuterRef = useRef<HTMLDivElement | null>(null);
+    const stickyStageRef = useRef<HTMLDivElement | null>(null);
     const stageViewportRef = useRef<HTMLDivElement | null>(null);
     const railRef = useRef<HTMLDivElement | null>(null);
     const [maxTranslateX, setMaxTranslateX] = useState(0);
+    const [stickyTopPx, setStickyTopPx] = useState(64);
+    const { settings } = useAccessibility();
 
     const total = slides.length;
 
     const measureTravel = useCallback(() => {
       const viewportEl = stageViewportRef.current;
       const railEl = railRef.current;
+      const stickyEl = stickyStageRef.current;
+      if (stickyEl) {
+        const computedTop = Math.round(parseFloat(window.getComputedStyle(stickyEl).top) || 64);
+        setStickyTopPx((prev) => (prev === computedTop ? prev : computedTop));
+      }
       if (!viewportEl || !railEl) return;
       const distance = Math.max(
         0,
@@ -342,7 +349,7 @@ const StickyPhoneScrollTrack: React.FC<{
 
     useLayoutEffect(() => {
       measureTravel();
-    }, [measureTravel, total]);
+    }, [measureTravel, total, settings.textScale]);
 
     // Coalesce resize measurements into rAF so resizing never thrashes layout
     useEffect(() => {
@@ -379,7 +386,7 @@ const StickyPhoneScrollTrack: React.FC<{
     // Map native vertical scroll through the outer track into GPU-composited horizontal movement.
     const { scrollYProgress } = useScroll({
       target: trackOuterRef,
-      offset: ['start 64px', 'end end'],
+      offset: [`start ${stickyTopPx}px`, 'end end'],
     });
 
     const x = useTransform(scrollYProgress, [0, 1], [0, -maxTranslateX]);
@@ -392,7 +399,10 @@ const StickyPhoneScrollTrack: React.FC<{
         className={`relative h-[280vh] w-full overflow-x-clip sm:h-[340vh] ${className}`}
       >
         {/* Sticky Stage Wrapper aligns cleanly below the responsive sticky navbar */}
-        <div className="sticky top-[3.75rem] h-[calc(100svh-3.75rem)] w-full pb-2 sm:top-[4.375rem] sm:h-[calc(100svh-4.375rem)] sm:pb-3">
+        <div
+          ref={stickyStageRef}
+          className="sticky top-[3.75rem] h-[calc(100svh-3.75rem)] w-full pb-2 sm:top-[4.375rem] sm:h-[calc(100svh-4.375rem)] sm:pb-3"
+        >
           <div className="flex h-full w-full flex-col justify-between overflow-hidden rounded-[8px] border border-hairline bg-stage py-3 sm:py-5">
             {/* Top Counter & Scroll Cue */}
             <div className="px-4 sm:px-6">
@@ -412,7 +422,7 @@ const StickyPhoneScrollTrack: React.FC<{
               ref={stageViewportRef}
               className="my-auto w-full overflow-hidden py-1 sm:py-2.5"
             >
-              <motion.div
+              <m.div
                 ref={railRef}
                 style={{ x }}
                 className={`flex w-full items-center gap-0 px-0 sm:w-max sm:items-start sm:gap-7 sm:px-6 ${
@@ -426,7 +436,7 @@ const StickyPhoneScrollTrack: React.FC<{
                   frameAspect={frameAspect}
                   eagerLoad={eagerLoad}
                 />
-              </motion.div>
+              </m.div>
             </div>
 
             {/* Bottom Quiet Screen Sequence Index */}
@@ -483,6 +493,27 @@ const SnapPhoneScrollTrack: React.FC<{
       [prefersReducedMotion]
     );
 
+    const handleScrollerKeyDown = useCallback(
+      (event: React.KeyboardEvent<HTMLDivElement>) => {
+        const el = scrollerRef.current;
+        if (!el) return;
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          stepScroll(1);
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          stepScroll(-1);
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          el.scrollTo({ left: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          el.scrollTo({ left: el.scrollWidth, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
+      },
+      [prefersReducedMotion, stepScroll]
+    );
+
     return (
       <div
         role="region"
@@ -519,6 +550,8 @@ const SnapPhoneScrollTrack: React.FC<{
         <div
           ref={scrollerRef}
           tabIndex={0}
+          onKeyDown={handleScrollerKeyDown}
+          aria-label={`${ariaLabel} horizontal carousel`}
           className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 scroll-px-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus sm:gap-7 sm:px-6 sm:scroll-px-6"
         >
           <PhoneFrameRail
@@ -544,8 +577,8 @@ export const PhoneScrollTrack: React.FC<PhoneScrollTrackProps> = React.memo(
     className = '',
     frameAspect = '740/1420',
   }) => {
-    const { settings } = useAccessibility();
-    const prefersReducedMotion = Boolean(useReducedMotion()) || settings.reduceMotion;
+    const { settings, systemReducedMotion } = useAccessibility();
+    const prefersReducedMotion = systemReducedMotion || settings.reduceMotion;
     const isShortViewport = useCompactViewportHeight();
     const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
     const [isNearViewport, setIsNearViewport] = useState(false);

@@ -1,15 +1,6 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Grith";
-  src:
-    url("/fonts/Grith.woff2") format("woff2"),
-    url("/fonts/Grith.woff") format("woff");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
+/* Primary "Grith" @font-face is declared in index.html using %BASE_URL% so subpath builds resolve cleanly. */
 /* Metric-calibrated fallback matching Grith's condensed horizontal advance and 800/200 vertical metrics */
 @font-face {
   font-family: "Grith Fallback";

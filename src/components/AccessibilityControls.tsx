@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { RotateCcw, X } from 'lucide-react';
 import {
   A11yTextScale,
@@ -206,7 +206,7 @@ export const AccessibilityControls: React.FC = () => {
         {isOpen && (
           <div className="fixed inset-0 z-50 flex items-end justify-end p-3 sm:items-center sm:justify-end sm:p-5">
             {/* Subtle Backdrop */}
-            <motion.div
+            <m.div
               aria-hidden="true"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -217,7 +217,7 @@ export const AccessibilityControls: React.FC = () => {
             />
 
             {/* Dialog Panel */}
-            <motion.div
+            <m.div
               ref={dialogRef}
               id="a11y-settings-dialog"
               role="dialog"
@@ -425,7 +425,7 @@ export const AccessibilityControls: React.FC = () => {
                   <span>Reset Defaults</span>
                 </button>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>

@@ -48,20 +48,7 @@ export const BackspaceText: React.FC<BackspaceTextProps> = ({
 }) => {
   const finalPhrase = phrases[phrases.length - 1] ?? '';
 
-  const { settings } = useAccessibility();
-  const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handleChange = () => setSystemReducedMotion(query.matches);
-    query.addEventListener('change', handleChange);
-    return () => query.removeEventListener('change', handleChange);
-  }, []);
-
+  const { settings, systemReducedMotion } = useAccessibility();
   const prefersReducedMotion = settings.reduceMotion || systemReducedMotion;
 
   const [displayText, setDisplayText] = useState<string>(() =>
@@ -152,14 +139,28 @@ export const BackspaceText: React.FC<BackspaceTextProps> = ({
   ]);
 
   const isActivelyMoving = phase === 'typing' || phase === 'deleting';
+  const longestPhrase = phrases.reduce(
+    (longest, candidate) => (candidate.length > longest.length ? candidate : longest),
+    finalPhrase
+  );
 
   return (
-    <span className={`inline-flex items-baseline justify-center ${className}`}>
+    <span className={`inline-grid w-full place-items-center ${className}`}>
       {/* Clean static copy for screen readers */}
       <span className="sr-only">{finalPhrase}</span>
 
+      {/* Invisible longest-phrase sizer locks exact wrapped height across all widths & text scales (zero CLS) */}
+      {!prefersReducedMotion && (
+        <span
+          aria-hidden="true"
+          className="invisible pointer-events-none select-none col-start-1 row-start-1"
+        >
+          {longestPhrase}
+        </span>
+      )}
+
       {/* Animated visual text */}
-      <span aria-hidden="true" className="inline">
+      <span aria-hidden="true" className="col-start-1 row-start-1 self-start inline">
         {displayText}
         {!cursorHidden && (
           <span

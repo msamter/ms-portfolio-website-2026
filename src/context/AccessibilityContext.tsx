@@ -124,6 +124,7 @@ export function applyAccessibilityAttributes(settings: AccessibilitySettings): v
 
 interface AccessibilityContextValue {
   settings: AccessibilitySettings;
+  systemReducedMotion: boolean;
   activeCount: number;
   isOpen: boolean;
   announcement: string;
@@ -149,13 +150,19 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
     initialRef.current = readStoredSettings();
   }
 
+  const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(() =>
+    getSystemReducedMotion()
+  );
   const [settings, setSettings] = useState<AccessibilitySettings>(
     () => initialRef.current!.settings
   );
   const hasExplicitMotionRef = useRef<boolean>(initialRef.current.hasStoredReduceMotion);
   const [isOpen, setIsOpen] = useState(false);
+  const isOpenRef = useRef(isOpen);
+  isOpenRef.current = isOpen;
   const [announcement, setAnnouncement] = useState('');
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const focusRafRef = useRef<number | null>(null);
 
   // Sync DOM attributes before paint so theme/font/spacing update without flicker
   useLayoutEffect(() => {
@@ -201,47 +208,63 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
     const handleChange = () => {
+      setSystemReducedMotion(query.matches);
       if (!hasExplicitMotionRef.current) {
-        setSettings((prev) => ({ ...prev, reduceMotion: query.matches }));
+        setSettings((prev) =>
+          prev.reduceMotion === query.matches ? prev : { ...prev, reduceMotion: query.matches }
+        );
       }
     };
     query.addEventListener('change', handleChange);
     return () => query.removeEventListener('change', handleChange);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (focusRafRef.current !== null) {
+        window.cancelAnimationFrame(focusRafRef.current);
+      }
+    };
+  }, []);
+
   const openPanel = useCallback((triggerEl?: HTMLElement | null) => {
+    if (focusRafRef.current !== null) {
+      window.cancelAnimationFrame(focusRafRef.current);
+      focusRafRef.current = null;
+    }
     returnFocusRef.current =
       triggerEl ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    isOpenRef.current = true;
     setIsOpen(true);
   }, []);
 
   const closePanel = useCallback(() => {
+    isOpenRef.current = false;
     setIsOpen(false);
+    if (focusRafRef.current !== null) {
+      window.cancelAnimationFrame(focusRafRef.current);
+      focusRafRef.current = null;
+    }
     const target = returnFocusRef.current;
     if (target && document.contains(target)) {
-      window.requestAnimationFrame(() => {
-        target.focus();
+      focusRafRef.current = window.requestAnimationFrame(() => {
+        focusRafRef.current = null;
+        if (document.contains(target)) {
+          target.focus();
+        }
       });
     }
   }, []);
 
   const togglePanel = useCallback(
     (triggerEl?: HTMLElement | null) => {
-      setIsOpen((prev) => {
-        if (prev) {
-          const target = returnFocusRef.current;
-          if (target && document.contains(target)) {
-            window.requestAnimationFrame(() => target.focus());
-          }
-          return false;
-        }
-        returnFocusRef.current =
-          triggerEl ??
-          (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-        return true;
-      });
+      if (isOpenRef.current) {
+        closePanel();
+      } else {
+        openPanel(triggerEl);
+      }
     },
-    []
+    [closePanel, openPanel]
   );
 
   // Global keyboard shortcut: Alt + A toggles the Accessibility Settings dialog
@@ -281,6 +304,7 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
   const resetSettings = useCallback(() => {
     hasExplicitMotionRef.current = false;
     const systemReduced = getSystemReducedMotion();
+    setSystemReducedMotion(systemReduced);
     setSettings({
       ...DEFAULT_ACCESSIBILITY_SETTINGS,
       reduceMotion: systemReduced,
@@ -299,19 +323,16 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
     if (settings.textScale !== '100') count += 1;
     if (settings.readingSpacing) count += 1;
     if (settings.readableFont) count += 1;
-    if (hasExplicitMotionRef.current && settings.reduceMotion !== getSystemReducedMotion()) {
-      count += 1;
-    } else if (settings.reduceMotion) {
-      count += 1;
-    }
+    if (settings.reduceMotion !== systemReducedMotion) count += 1;
     if (settings.highlightLinks) count += 1;
     if (settings.nativeCursor) count += 1;
     return count;
-  }, [settings]);
+  }, [settings, systemReducedMotion]);
 
   const value = useMemo<AccessibilityContextValue>(
     () => ({
       settings,
+      systemReducedMotion,
       activeCount,
       isOpen,
       announcement,
@@ -323,6 +344,7 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
     }),
     [
       settings,
+      systemReducedMotion,
       activeCount,
       isOpen,
       announcement,

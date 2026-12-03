@@ -125,9 +125,11 @@ function useElementSize(ref: React.RefObject<HTMLElement | null>) {
 
     const handleResize = () => schedule(el.clientWidth, el.clientHeight);
     window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('orientationchange', handleResize, { passive: true });
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
     };
   }, [ref, commitSize]);
 
@@ -141,12 +143,18 @@ function useElementSize(ref: React.RefObject<HTMLElement | null>) {
 function usePrototypeLifecycle(containerRef: React.RefObject<HTMLElement | null>) {
   const [reloadKey, setReloadKey] = useState(0);
   const [status, setStatus] = useState<PrototypeStatus>('idle');
+  const activeKeyRef = useRef(0);
+  const statusRef = useRef<PrototypeStatus>('idle');
+  statusRef.current = status;
 
   const startAttempt = useCallback((bumpKey: boolean) => {
     if (bumpKey) {
-      setReloadKey((k) => k + 1);
+      activeKeyRef.current += 1;
+      setReloadKey(activeKeyRef.current);
     }
-    setStatus(isOffline() ? 'fallback' : 'loading');
+    const nextStatus: PrototypeStatus = isOffline() ? 'fallback' : 'loading';
+    statusRef.current = nextStatus;
+    setStatus(nextStatus);
   }, []);
 
   // Activate in a single state transition once the hardware frame approaches the viewport
@@ -175,9 +183,13 @@ function usePrototypeLifecycle(containerRef: React.RefObject<HTMLElement | null>
   // Fall back gracefully if a cross-origin embed is blocked, drops offline, or times out silently
   useEffect(() => {
     if (status !== 'loading') return;
-    const handleOffline = () => setStatus('fallback');
+    const handleOffline = () => {
+      statusRef.current = 'fallback';
+      setStatus('fallback');
+    };
     window.addEventListener('offline', handleOffline);
     const timer = window.setTimeout(() => {
+      statusRef.current = 'fallback';
       setStatus('fallback');
     }, PROTOTYPE_LOAD_TIMEOUT_MS);
     return () => {
@@ -194,11 +206,15 @@ function usePrototypeLifecycle(containerRef: React.RefObject<HTMLElement | null>
     return () => window.removeEventListener('online', handleOnline);
   }, [status, startAttempt]);
 
-  const handleLoad = useCallback(() => {
+  const handleLoad = useCallback((attemptKey: number) => {
+    if (attemptKey !== activeKeyRef.current || statusRef.current !== 'loading') return;
+    statusRef.current = 'loaded';
     setStatus('loaded');
   }, []);
 
-  const handleError = useCallback(() => {
+  const handleError = useCallback((attemptKey: number) => {
+    if (attemptKey !== activeKeyRef.current || statusRef.current !== 'loading') return;
+    statusRef.current = 'fallback';
     setStatus('fallback');
   }, []);
 
@@ -425,8 +441,8 @@ const MobilePrototypeDemo: React.FC<{ item: LivePrototypeItem }> = React.memo(
                     referrerPolicy="strict-origin-when-cross-origin"
                     tabIndex={isIframeVisible ? undefined : -1}
                     aria-hidden={!isIframeVisible || undefined}
-                    onLoad={handleLoad}
-                    onError={handleError}
+                    onLoad={() => handleLoad(reloadKey)}
+                    onError={() => handleError(reloadKey)}
                     style={iframeStyle}
                     className={`absolute top-0 left-0 block border-0 transition-opacity duration-300 motion-reduce:transition-none ${
                       isIframeVisible
@@ -557,8 +573,8 @@ const WatchPrototypeDemo: React.FC<{ item: LivePrototypeItem }> = React.memo(
                       referrerPolicy="strict-origin-when-cross-origin"
                       tabIndex={isIframeVisible ? undefined : -1}
                       aria-hidden={!isIframeVisible || undefined}
-                      onLoad={handleLoad}
-                      onError={handleError}
+                      onLoad={() => handleLoad(reloadKey)}
+                      onError={() => handleError(reloadKey)}
                       style={iframeStyle}
                       className={`absolute top-0 left-0 block border-0 transition-opacity duration-300 motion-reduce:transition-none ${
                         isIframeVisible
