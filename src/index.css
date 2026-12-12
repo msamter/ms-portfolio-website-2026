@@ -11,6 +11,16 @@
   line-gap-override: 0%;
 }
 
+/* Metric-calibrated fallback matching Heebo's vertical metrics during non-blocking font swap */
+@font-face {
+  font-family: "Heebo Fallback";
+  src: local("Helvetica Neue"), local("Arial"), local("Roboto");
+  size-adjust: 100%;
+  ascent-override: 97%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
 @theme {
   --color-alabaster: #F4F1EC;
   --color-surface: #FFFFFF;
@@ -25,8 +35,8 @@
   --color-accent-fg: #F4F1EC;
   --color-focus: #0E0E0E;
 
-  --font-sans: "Heebo", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  --font-display: "Grith", "Grith Fallback", "Heebo", sans-serif;
+  --font-sans: "Heebo", "Heebo Fallback", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-display: "Grith", "Grith Fallback", "Heebo", "Heebo Fallback", sans-serif;
 }
 
 /* Accessibility Theme Tokens (Default Alabaster, Calming Dark, AAA High Contrast) */
@@ -75,7 +85,7 @@ html[data-a11y-text="125"] {
   html {
     background-color: var(--color-alabaster);
     color: var(--color-ink);
-    font-family: "Heebo", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -87,7 +97,7 @@ html[data-a11y-text="125"] {
     margin: 0;
     background-color: var(--color-alabaster);
     color: var(--color-ink);
-    font-family: "Heebo", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    font-family: var(--font-sans);
     overflow-x: clip;
     overflow-wrap: break-word;
   }
@@ -111,14 +121,14 @@ html[data-a11y-text="125"] {
 }
 
 html[data-a11y-readable-font="true"] .display-headline {
-  font-family: "Heebo", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
 
 .editorial-lead {
-  font-family: "Heebo", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-family: var(--font-sans);
   font-size: clamp(1.42rem, 2.75vw, 2.32rem);
   font-weight: 400;
   line-height: 1.32;
@@ -146,7 +156,8 @@ html[data-a11y-spacing="true"] main figcaption {
 }
 
 /* Explicit Link Underlines & High-Visibility Focus Outlines */
-html[data-a11y-links="true"] a[href] {
+html[data-a11y-links="true"] a[href]:not([data-a11y-link-card="true"]),
+html[data-a11y-links="true"] a[href][data-a11y-link-card="true"] [data-a11y-link-label="true"] {
   text-decoration-line: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;

@@ -311,6 +311,7 @@ const StickyPhoneScrollTrack: React.FC<{
   failedImages: Record<string, boolean>;
   onImageError: (id: string) => void;
   eagerLoad: boolean;
+  promoteLayer: boolean;
 }> = React.memo(
   ({
     slides,
@@ -320,6 +321,7 @@ const StickyPhoneScrollTrack: React.FC<{
     failedImages,
     onImageError,
     eagerLoad,
+    promoteLayer,
   }) => {
     const trackOuterRef = useRef<HTMLDivElement | null>(null);
     const stickyStageRef = useRef<HTMLDivElement | null>(null);
@@ -426,7 +428,7 @@ const StickyPhoneScrollTrack: React.FC<{
                 ref={railRef}
                 style={{ x }}
                 className={`flex w-full items-center gap-0 px-0 sm:w-max sm:items-start sm:gap-7 sm:px-6 ${
-                  eagerLoad ? 'will-change-transform' : ''
+                  promoteLayer ? 'will-change-transform' : ''
                 }`}
               >
                 <PhoneFrameRail
@@ -582,6 +584,7 @@ export const PhoneScrollTrack: React.FC<PhoneScrollTrackProps> = React.memo(
     const isShortViewport = useCompactViewportHeight();
     const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
     const [isNearViewport, setIsNearViewport] = useState(false);
+    const [isActiveViewport, setIsActiveViewport] = useState(false);
     const sentinelRef = useRef<HTMLDivElement | null>(null);
 
     const total = slides.length;
@@ -608,6 +611,26 @@ export const PhoneScrollTrack: React.FC<PhoneScrollTrackProps> = React.memo(
       observer.observe(el);
       return () => observer.disconnect();
     }, [isNearViewport, total]);
+
+    // Promote the horizontal rail GPU layer only while the sticky track is actively near/in view
+    useEffect(() => {
+      if (total === 0) return;
+      const el = sentinelRef.current;
+      if (!el || typeof IntersectionObserver === 'undefined') {
+        setIsActiveViewport(false);
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const intersecting = entries.some((entry) => entry.isIntersecting);
+          setIsActiveViewport((prev) => (prev === intersecting ? prev : intersecting));
+        },
+        { rootMargin: '200px 0px' }
+      );
+      observer.observe(el);
+      return () => observer.disconnect();
+    }, [total]);
 
     const handleImageError = useCallback((id: string) => {
       setFailedImages((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
@@ -641,6 +664,7 @@ export const PhoneScrollTrack: React.FC<PhoneScrollTrackProps> = React.memo(
             failedImages={failedImages}
             onImageError={handleImageError}
             eagerLoad={isNearViewport}
+            promoteLayer={isActiveViewport}
           />
         )}
       </div>

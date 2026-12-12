@@ -123,6 +123,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         <article aria-label="Featured Case Study">
           <a
             href={withBase('/Work')}
+            data-a11y-link-card="true"
             onFocus={prefetchCaseStudyHero}
             onPointerDown={prefetchCaseStudyHero}
             onPointerEnter={prefetchCaseStudyHero}
@@ -169,7 +170,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
 
             {/* Minimal Centered Title & Description beneath frame */}
             <div className="mt-5 sm:mt-6 px-2.5 text-center sm:px-0">
-              <h2 className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.6875rem] sm:text-[0.71875rem] font-bold uppercase tracking-[0.06em] text-ink transition-opacity duration-150 group-hover:opacity-70">
+              <h2
+                data-a11y-link-label="true"
+                className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.6875rem] sm:text-[0.71875rem] font-bold uppercase tracking-[0.06em] text-ink transition-opacity duration-150 group-hover:opacity-70"
+              >
                 <span>{featuredProject.displayTitle}</span>
                 <span className="text-subtle font-normal" aria-hidden="true">
                   /
@@ -182,7 +186,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               </p>
 
               <span className="mt-5 sm:mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-accent-bg px-6 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] font-medium tracking-[0.01em] text-accent-fg whitespace-nowrap transition-colors duration-150 group-hover:bg-accent-bg-hover motion-reduce:transition-none">
-                <span>Read More</span>
+                <span data-a11y-link-label="true">Read More</span>
                 <ArrowRight
                   size={15}
                   strokeWidth={1.75}
@@ -207,7 +211,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={HERO_TRANSITION}
-            className="scroll-mt-10 pt-14 sm:scroll-mt-12 sm:pt-16"
+            className="scroll-mt-16 pt-14 sm:scroll-mt-20 sm:pt-16"
           >
             <p className="editorial-lead">
               Hey, I&rsquo;m Micah—a UX researcher and designer in Atlanta, Georgia. I start with

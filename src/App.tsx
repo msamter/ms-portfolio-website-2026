@@ -160,7 +160,7 @@ function scrollToPageTop(behavior: ScrollBehavior): void {
 }
 
 function AppContent() {
-  const { settings, openPanel } = useAccessibility();
+  const { settings, isOpen, openPanel } = useAccessibility();
   const { trackExternalLinkClick } = usePortfolioAnalytics();
   const [route, setRoute] = useState<string>(() => {
     if (typeof window === 'undefined') return '/';
@@ -223,7 +223,7 @@ function AppContent() {
       } else {
         if (window.location.hash !== anchorHash) {
           try {
-            window.history.replaceState({}, '', `${withBase('/')}${window.location.search}${anchorHash}`);
+            window.history.pushState({}, '', `${withBase('/')}${window.location.search}${anchorHash}`);
           } catch {
             // Ignore history restrictions in sandboxed frames
           }
@@ -238,7 +238,7 @@ function AppContent() {
     if (nextPath === currentPath) {
       if (window.location.hash) {
         try {
-          window.history.replaceState({}, '', `${withBase(nextPath)}${window.location.search}`);
+          window.history.pushState({}, '', `${withBase(nextPath)}${window.location.search}`);
         } catch {
           // Ignore history restrictions in sandboxed frames
         }
@@ -305,10 +305,10 @@ function AppContent() {
     }
   }, [route]);
 
-  // Support direct landing on /#selected-work or /#about
+  // Support direct landing on /#selected-work or /#about (initial load only; SPA transitions scroll via performPendingScroll)
   useEffect(() => {
     if (
-      route === '/' &&
+      routeRef.current === '/' &&
       (window.location.hash === '#selected-work' || window.location.hash === '#about')
     ) {
       const targetId =
@@ -320,7 +320,7 @@ function AppContent() {
       });
       return () => window.cancelAnimationFrame(raf);
     }
-  }, [route]);
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -504,68 +504,70 @@ function AppContent() {
           <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
             {routeAnnouncement}
           </div>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-accent-bg focus:px-4 focus:py-2.5 focus:text-[0.71875rem] focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-accent-fg focus:outline-2 focus:outline-offset-2 focus:outline-focus"
-          >
-            Skip to main content
-          </a>
-          <button
-            type="button"
-            onClick={(e) => openPanel(e.currentTarget)}
-            className="sr-only focus:not-sr-only focus:fixed focus:top-14 focus:left-3 sm:focus:top-3 sm:focus:left-[14.5rem] focus:z-[60] focus:bg-accent-bg focus:px-4 focus:py-2.5 focus:text-[0.71875rem] focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-accent-fg focus:outline-2 focus:outline-offset-2 focus:outline-focus"
-          >
-            Accessibility settings
-          </button>
-          {!isNotFound && (
-            <Navbar
-              currentRoute={route}
-              onNavigate={navigate}
-            />
-          )}
-
-          <AnimatePresence
-            mode="wait"
-            initial={false}
-            onExitComplete={performPendingScroll}
-          >
-            <m.div
-              key={viewKey}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={PAGE_TRANSITION}
-              className="flex-1 flex flex-col"
+          <div inert={isOpen || undefined} className="flex-1 flex flex-col">
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-accent-bg focus:px-4 focus:py-2.5 focus:text-[0.71875rem] focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-accent-fg focus:outline-2 focus:outline-offset-2 focus:outline-focus"
             >
-              {isHome && (
-                <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-                  <HomeView onNavigate={navigate} />
-                </main>
-              )}
+              Skip to main content
+            </a>
+            <button
+              type="button"
+              onClick={(e) => openPanel(e.currentTarget)}
+              className="sr-only focus:not-sr-only focus:fixed focus:top-14 focus:left-3 sm:focus:top-3 sm:focus:left-[14.5rem] focus:z-[60] focus:bg-accent-bg focus:px-4 focus:py-2.5 focus:text-[0.71875rem] focus:font-semibold focus:uppercase focus:tracking-[0.08em] focus:text-accent-fg focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+            >
+              Accessibility settings
+            </button>
+            {!isNotFound && (
+              <Navbar
+                currentRoute={route}
+                onNavigate={navigate}
+              />
+            )}
 
-              {matchedProject && (
-                <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+            <AnimatePresence
+              mode="wait"
+              initial={false}
+              onExitComplete={performPendingScroll}
+            >
+              <m.div
+                key={viewKey}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={PAGE_TRANSITION}
+                className="flex-1 flex flex-col"
+              >
+                {isHome && (
+                  <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+                    <HomeView onNavigate={navigate} />
+                  </main>
+                )}
+
+                {matchedProject && (
+                  <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+                    <RouteErrorBoundary resetKey={route} onNavigateHome={() => navigate('/')}>
+                      <Suspense fallback={<div className="min-h-dvh" />}>
+                        <CaseStudyView slug={matchedProject.slug} onNavigate={navigate} />
+                      </Suspense>
+                    </RouteErrorBoundary>
+                  </main>
+                )}
+
+                {isNotFound && (
                   <RouteErrorBoundary resetKey={route} onNavigateHome={() => navigate('/')}>
-                    <Suspense fallback={<div className="min-h-dvh" />}>
-                      <CaseStudyView slug={matchedProject.slug} onNavigate={navigate} />
+                    <Suspense fallback={<div id="main-content" tabIndex={-1} className="min-h-dvh focus:outline-none" />}>
+                      <NotFoundView onNavigate={navigate} />
                     </Suspense>
                   </RouteErrorBoundary>
-                </main>
-              )}
+                )}
+              </m.div>
+            </AnimatePresence>
 
-              {isNotFound && (
-                <RouteErrorBoundary resetKey={route} onNavigateHome={() => navigate('/')}>
-                  <Suspense fallback={<div id="main-content" tabIndex={-1} className="min-h-dvh focus:outline-none" />}>
-                    <NotFoundView onNavigate={navigate} />
-                  </Suspense>
-                </RouteErrorBoundary>
-              )}
-            </m.div>
-          </AnimatePresence>
-
-          {!isNotFound && (
-            <Footer onEmailClick={handleEmailClick} />
-          )}
+            {!isNotFound && (
+              <Footer onEmailClick={handleEmailClick} />
+            )}
+          </div>
 
           <AccessibilityControls />
 

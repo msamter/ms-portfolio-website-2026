@@ -137,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
           <a
             href={withBase('/')}
             onClick={(e) => handleLinkClick(e, '/')}
-            className="relative inline-flex items-center py-1 font-bold text-ink transition-opacity duration-150 hover:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus before:content-[''] before:absolute before:left-1/2 before:top-1/2 before:h-[44px] before:w-[44px] before:-translate-x-1/2 before:-translate-y-1/2"
+            className="relative inline-flex items-center py-1 font-bold text-ink transition-opacity duration-150 hover:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus before:content-[''] before:absolute before:-right-[2px] before:top-1/2 before:h-[44px] before:w-[44px] before:-translate-y-1/2"
             aria-label="Micah Samter Home"
           >
             MS

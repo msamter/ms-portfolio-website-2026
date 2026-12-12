@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { m, useScroll, useSpring } from 'motion/react';
 import { useAccessibility } from '../context/AccessibilityContext';
 
@@ -17,9 +17,50 @@ export const ReadingProgressBar: React.FC<ReadingProgressBarProps> = ({
 }) => {
   const { settings, systemReducedMotion } = useAccessibility();
   const prefersReducedMotion = systemReducedMotion || settings.reduceMotion;
+  const [headerHeight, setHeaderHeight] = useState(64);
+
+  useLayoutEffect(() => {
+    const measureHeader = () => {
+      const header = document.querySelector('header');
+      if (!header) return;
+      const next = Math.round(header.getBoundingClientRect().height) || 64;
+      setHeaderHeight((prev) => (prev === next ? prev : next));
+    };
+    measureHeader();
+  }, [settings.textScale]);
+
+  useEffect(() => {
+    const header = document.querySelector('header');
+    if (!header) return;
+    let rafId: number | null = null;
+    const schedule = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const next = Math.round(header.getBoundingClientRect().height) || 64;
+        setHeaderHeight((prev) => (prev === next ? prev : next));
+      });
+    };
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(schedule);
+      observer.observe(header);
+      return () => {
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        observer.disconnect();
+      };
+    }
+
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: targetRef,
-    offset: ['start 68px', 'end end'],
+    offset: [`start ${headerHeight}px`, 'end end'],
   });
 
   const smoothProgress = useSpring(scrollYProgress, SPRING_CONFIG);

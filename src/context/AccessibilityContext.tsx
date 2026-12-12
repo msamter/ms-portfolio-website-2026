@@ -156,6 +156,8 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
   const [settings, setSettings] = useState<AccessibilitySettings>(
     () => initialRef.current!.settings
   );
+  const settingsRef = useRef<AccessibilitySettings>(settings);
+  settingsRef.current = settings;
   const hasExplicitMotionRef = useRef<boolean>(initialRef.current.hasStoredReduceMotion);
   const [isOpen, setIsOpen] = useState(false);
   const isOpenRef = useRef(isOpen);
@@ -164,7 +166,7 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const focusRafRef = useRef<number | null>(null);
 
-  // Sync DOM attributes before paint so theme/font/spacing update without flicker
+  // Sync DOM attributes before paint on initial mount and any fallback updates
   useLayoutEffect(() => {
     applyAccessibilityAttributes(settings);
   }, [settings]);
@@ -209,10 +211,14 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
     const handleChange = () => {
       setSystemReducedMotion(query.matches);
-      if (!hasExplicitMotionRef.current) {
-        setSettings((prev) =>
-          prev.reduceMotion === query.matches ? prev : { ...prev, reduceMotion: query.matches }
-        );
+      if (!hasExplicitMotionRef.current && settingsRef.current.reduceMotion !== query.matches) {
+        const next: AccessibilitySettings = {
+          ...settingsRef.current,
+          reduceMotion: query.matches,
+        };
+        settingsRef.current = next;
+        applyAccessibilityAttributes(next);
+        setSettings(next);
       }
     };
     query.addEventListener('change', handleChange);
@@ -290,10 +296,13 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
       if (key === 'reduceMotion') {
         hasExplicitMotionRef.current = true;
       }
-      setSettings((prev) => {
-        if (prev[key] === value) return prev;
-        return { ...prev, [key]: value };
-      });
+      if (settingsRef.current[key] !== value) {
+        const next: AccessibilitySettings = { ...settingsRef.current, [key]: value };
+        settingsRef.current = next;
+        // Apply DOM attributes immediately so child useLayoutEffect hooks read updated CSS metrics
+        applyAccessibilityAttributes(next);
+        setSettings(next);
+      }
       if (label) {
         setAnnouncement(label);
       }
@@ -304,11 +313,14 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
   const resetSettings = useCallback(() => {
     hasExplicitMotionRef.current = false;
     const systemReduced = getSystemReducedMotion();
-    setSystemReducedMotion(systemReduced);
-    setSettings({
+    const next: AccessibilitySettings = {
       ...DEFAULT_ACCESSIBILITY_SETTINGS,
       reduceMotion: systemReduced,
-    });
+    };
+    settingsRef.current = next;
+    applyAccessibilityAttributes(next);
+    setSystemReducedMotion(systemReduced);
+    setSettings(next);
     try {
       window.localStorage.removeItem(A11Y_STORAGE_KEY);
     } catch {

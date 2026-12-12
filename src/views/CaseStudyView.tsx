@@ -41,7 +41,8 @@ const HeroSmartphoneShowcase: React.FC<{
     >
       <m.div
         initial={{ y: 88 }}
-        animate={{ y: 0 }}
+        whileInView={{ y: 0 }}
+        viewport={SECTION_VIEWPORT}
         transition={HERO_PUSHUP_TRANSITION}
         className="relative w-[min(99vw,166svh,1780px)] shrink-0"
       >
@@ -625,6 +626,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
                   ? '/Work'
                   : `/work/${nextProject.slug}`
               )}
+              data-a11y-link-card="true"
               onAuxClick={(e) => {
                 if (e.button !== 1) return;
                 const destination =
@@ -657,13 +659,16 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
             >
               <div>
                 <p className="micro-label text-muted">NEXT PROJECT</p>
-                <p className="mt-2 text-[1.65rem] sm:text-[2.1rem] font-medium tracking-[-0.02em] text-ink leading-[1.15] transition-opacity duration-150 group-hover:opacity-70">
+                <p
+                  data-a11y-link-label="true"
+                  className="mt-2 text-[1.65rem] sm:text-[2.1rem] font-medium tracking-[-0.02em] text-ink leading-[1.15] transition-opacity duration-150 group-hover:opacity-70"
+                >
                   {nextProject.title}
                 </p>
                 <p className="mt-1.5 text-[0.9375rem] text-muted">{nextProject.subtitle}</p>
               </div>
               <span className="inline-flex items-center gap-2 text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-ink shrink-0">
-                <span className="editorial-underline">View Case Study</span>
+                <span data-a11y-link-label="true" className="editorial-underline">View Case Study</span>
                 <ArrowRight
                   size={15}
                   strokeWidth={1.75}

@@ -146,9 +146,22 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;900&display=swap"
+    />
+    <link
       href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;900&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;900&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <style>
       @font-face {
         font-family: "Grith";
@@ -227,6 +240,7 @@
             href: base + 'assets/wellbe-work-1604.webp',
             imagesrcset: base + 'assets/wellbe-work-802.webp 802w, ' + base + 'assets/wellbe-work-1604.webp 1604w',
             imagesizes: '(max-width: 1780px) 99vw, 1780px',
+            media: '(min-width: 640px)',
             fetchpriority: 'high',
           });
         }
