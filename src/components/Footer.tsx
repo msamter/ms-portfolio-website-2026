@@ -1,8 +1,8 @@
 import React from 'react';
-import { FileText, Github, Linkedin } from 'lucide-react';
+import { Github, Linkedin } from 'lucide-react';
 import { CONTACT_EMAIL } from '../data/projects';
 
-import { isModifiedEvent, withBase } from '../utils/paths';
+import { isModifiedEvent } from '../utils/paths';
 import { usePortfolioAnalytics } from '../hooks/usePortfolioAnalytics';
 
 interface FooterProps {
@@ -11,7 +11,6 @@ interface FooterProps {
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/micahsamter/';
 const GITHUB_URL = 'https://github.com/msamter';
-const RESUME_PDF_PATH = 'assets/Micah-Samter-Resume-2026.pdf';
 
 const ProtonMailIcon: React.FC<{ size?: number; strokeWidth?: number; className?: string }> = ({
   size = 14,
@@ -39,7 +38,6 @@ const ProtonMailIcon: React.FC<{ size?: number; strokeWidth?: number; className?
 
 export const Footer: React.FC<FooterProps> = React.memo(({ onEmailClick }) => {
   const { trackExternalLinkClick } = usePortfolioAnalytics();
-  const resumeHref = withBase(RESUME_PDF_PATH);
 
   return (
     <footer className="mt-20 sm:mt-32 bg-alabaster">
@@ -124,35 +122,6 @@ export const Footer: React.FC<FooterProps> = React.memo(({ onEmailClick }) => {
           >
             <Github size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             <span>GITHUB</span>
-          </a>
-          <a
-            href={resumeHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="View or download resume PDF"
-            onClick={() =>
-              trackExternalLinkClick({
-                label: 'Resume',
-                url: resumeHref,
-                location: 'footer',
-                category: 'resume',
-                interaction: 'open',
-              })
-            }
-            onAuxClick={(e) => {
-              if (e.button !== 1) return;
-              trackExternalLinkClick({
-                label: 'Resume',
-                url: resumeHref,
-                location: 'footer',
-                category: 'resume',
-                interaction: 'open',
-              });
-            }}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-2 text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-ink editorial-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus whitespace-nowrap"
-          >
-            <FileText size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-            <span>RESUME</span>
           </a>
         </nav>
 

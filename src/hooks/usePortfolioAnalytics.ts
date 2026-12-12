@@ -9,6 +9,7 @@ export type WorkClickLocation =
 
 export type ExternalLinkLocation =
   | 'footer'
+  | 'home_about'
   | 'email_toast'
   | 'prototype_mobile'
   | 'prototype_watch'
