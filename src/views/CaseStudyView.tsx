@@ -37,7 +37,7 @@ const HeroSmartphoneShowcase: React.FC<{
   return (
     <section
       aria-label={`${projectTitle} showcase`}
-      className="relative z-0 flex w-full justify-center overflow-x-clip"
+      className="relative z-0 flex min-h-[calc(100svh_-_58px)] w-full flex-col items-center justify-center overflow-x-clip py-8 sm:min-h-0 sm:flex-row sm:py-0"
     >
       <m.div
         initial={{ y: 88 }}
@@ -121,12 +121,12 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
   return (
     <article ref={articleRef} className="relative w-full">
       <ReadingProgressBar targetRef={articleRef} />
-      {/* Case Study Hero Header — positions top bezel of the 4 smartphones so only the top half is visible above the fold */}
+      {/* Case Study Hero Header — full viewing window on mobile; on sm+, positions top bezel of the 4 smartphones so the top half peeks above the fold */}
       <header
         className={
           project.heroImages?.src
-            ? 'relative z-10 mx-auto flex min-h-[max(200px,calc(100svh_-_58px_-_min(99vw,166svh,1780px)_*_0.2257))] max-w-[1100px] flex-col justify-center px-5 py-6 text-center sm:px-10'
-            : 'relative z-10 mx-auto flex min-h-[max(200px,calc(100svh_-_58px_-_min(108vw,180svh,1920px)_*_0.2156))] max-w-[1100px] flex-col justify-center px-5 py-6 text-center sm:px-10'
+            ? 'relative z-10 mx-auto flex min-h-[calc(100svh_-_58px)] max-w-[1100px] flex-col justify-center px-5 py-8 text-center sm:min-h-[max(200px,calc(100svh_-_58px_-_min(99vw,166svh,1780px)_*_0.2257))] sm:px-10 sm:py-6'
+            : 'relative z-10 mx-auto flex min-h-[calc(100svh_-_58px)] max-w-[1100px] flex-col justify-center px-5 py-8 text-center sm:min-h-[max(200px,calc(100svh_-_58px_-_min(108vw,180svh,1920px)_*_0.2156))] sm:px-10 sm:py-6'
         }
       >
         <m.div

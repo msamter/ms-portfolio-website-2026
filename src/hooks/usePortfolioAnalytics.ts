@@ -14,7 +14,7 @@ export type ExternalLinkLocation =
   | 'prototype_watch'
   | 'case_study_cta';
 
-export type ExternalLinkCategory = 'social' | 'contact' | 'prototype';
+export type ExternalLinkCategory = 'social' | 'contact' | 'prototype' | 'resume';
 
 export interface WorkProjectClickParams {
   project: string;
@@ -36,7 +36,8 @@ type FlatAnalyticsPayload = Record<string, string | number | boolean | null>;
 function resolveDomain(url: string): string {
   if (url.startsWith('mailto:')) return 'mailto';
   try {
-    return new URL(url).hostname.replace(/^www\./, '');
+    const base = typeof window !== 'undefined' ? window.location.origin : undefined;
+    return new URL(url, base).hostname.replace(/^www\./, '');
   } catch {
     return 'external';
   }

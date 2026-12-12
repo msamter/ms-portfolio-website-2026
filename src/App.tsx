@@ -183,7 +183,7 @@ function AppContent() {
     pendingScrollActionRef.current = null;
 
     if (action === 'selected-work' || action === 'about') {
-      const targetId = action === 'selected-work' ? 'selected-work' : 'about-heading';
+      const targetId = action === 'selected-work' ? 'selected-work' : 'about';
       scrollRafRef.current = window.requestAnimationFrame(() => {
         scrollRafRef.current = window.requestAnimationFrame(() => {
           scrollRafRef.current = null;
@@ -211,7 +211,7 @@ function AppContent() {
     if (target === '/#selected-work' || target === '/#about') {
       const anchorAction = target === '/#selected-work' ? 'selected-work' : 'about';
       const anchorHash = target === '/#selected-work' ? '#selected-work' : '#about';
-      const targetId = target === '/#selected-work' ? 'selected-work' : 'about-heading';
+      const targetId = target === '/#selected-work' ? 'selected-work' : 'about';
       if (currentPath !== '/') {
         try {
           window.history.pushState({}, '', `${withBase('/')}${anchorHash}`);
@@ -236,6 +236,13 @@ function AppContent() {
 
     const nextPath = normalizePath(target);
     if (nextPath === currentPath) {
+      if (window.location.hash) {
+        try {
+          window.history.replaceState({}, '', `${withBase(nextPath)}${window.location.search}`);
+        } catch {
+          // Ignore history restrictions in sandboxed frames
+        }
+      }
       scrollRafRef.current = window.requestAnimationFrame(() => {
         scrollRafRef.current = null;
         scrollToPageTop(getPreferredSmoothScroll());
@@ -259,7 +266,7 @@ function AppContent() {
       const sameRoute = nextRoute === routeRef.current;
 
       if (hash === '#selected-work' || hash === '#about') {
-        const targetId = hash === '#selected-work' ? 'selected-work' : 'about-heading';
+        const targetId = hash === '#selected-work' ? 'selected-work' : 'about';
         if (sameRoute) {
           document
             .getElementById(targetId)
@@ -305,7 +312,7 @@ function AppContent() {
       (window.location.hash === '#selected-work' || window.location.hash === '#about')
     ) {
       const targetId =
-        window.location.hash === '#selected-work' ? 'selected-work' : 'about-heading';
+        window.location.hash === '#selected-work' ? 'selected-work' : 'about';
       const raf = window.requestAnimationFrame(() => {
         document
           .getElementById(targetId)

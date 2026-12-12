@@ -9,10 +9,11 @@ interface NavbarProps {
   onNavigate: (path: string) => void;
 }
 
+const ABOUT_ROUTE = '/#about';
 const WORK_ROUTE = '/Work';
 
 const NAV_ITEMS = [
-  { label: 'ABOUT', path: '/' },
+  { label: 'ABOUT', path: ABOUT_ROUTE },
   { label: 'WORK', path: WORK_ROUTE },
 ] as const;
 
@@ -115,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
   );
 
   const isRouteActive = (path: string) => {
-    if (path === '/') return currentRoute === '/';
+    if (path === ABOUT_ROUTE) return currentRoute === '/';
     return currentRoute === WORK_ROUTE || currentRoute.startsWith('/work/');
   };
 
@@ -136,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
           <a
             href={withBase('/')}
             onClick={(e) => handleLinkClick(e, '/')}
-            className="inline-flex min-h-[44px] min-w-[44px] -my-3 -ml-2 items-center pl-2 pr-1 font-bold text-ink transition-opacity duration-150 hover:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="relative inline-flex items-center py-1 font-bold text-ink transition-opacity duration-150 hover:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus before:content-[''] before:absolute before:left-1/2 before:top-1/2 before:h-[44px] before:w-[44px] before:-translate-x-1/2 before:-translate-y-1/2"
             aria-label="Micah Samter Home"
           >
             MS
@@ -152,32 +153,41 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
           </span>
         </div>
 
-        {/* Desktop Navigation: ABOUT and WORK */}
+        {/* Desktop Navigation: ABOUT / WORK */}
         <nav
           aria-label="Primary"
-          className="hidden sm:flex items-center gap-6 shrink-0"
+          className="hidden sm:flex items-center gap-2.5 shrink-0 text-[0.71875rem]"
         >
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.map((item, index) => {
             const active = isRouteActive(item.path);
             return (
-              <a
-                key={item.path}
-                href={withBase(item.path)}
-                aria-current={active ? 'page' : undefined}
-                onClick={(e) => handleLinkClick(e, item.path, 'navbar_desktop')}
-                onAuxClick={(e) => {
-                  if (e.button === 1 && item.path === WORK_ROUTE) {
-                    trackWorkNavClick('navbar_desktop', item.path);
-                  }
-                }}
-                className={`inline-flex min-h-[44px] min-w-[44px] -my-3 items-center justify-center px-1 whitespace-nowrap shrink-0 text-[0.71875rem] font-semibold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-                  active
-                    ? 'text-ink editorial-underline'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                {item.label}
-              </a>
+              <React.Fragment key={item.path}>
+                {index > 0 && (
+                  <span
+                    className="text-subtle font-normal select-none pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    /
+                  </span>
+                )}
+                <a
+                  href={withBase(item.path)}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={(e) => handleLinkClick(e, item.path, 'navbar_desktop')}
+                  onAuxClick={(e) => {
+                    if (e.button === 1 && item.path === WORK_ROUTE) {
+                      trackWorkNavClick('navbar_desktop', item.path);
+                    }
+                  }}
+                  className={`relative inline-flex items-center py-1 whitespace-nowrap shrink-0 font-semibold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus before:content-[''] before:absolute before:left-1/2 before:top-1/2 before:h-[44px] before:min-w-[44px] before:w-full before:-translate-x-1/2 before:-translate-y-1/2 ${
+                    active
+                      ? 'text-ink editorial-underline'
+                      : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              </React.Fragment>
             );
           })}
         </nav>

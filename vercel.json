@@ -28,6 +28,19 @@
       ]
     },
     {
+      "source": "/assets/(.*\\.pdf)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"Micah-Samter-Resume-2026.pdf\""
+        }
+      ]
+    },
+    {
       "source": "/fonts/(.*)",
       "headers": [
         {

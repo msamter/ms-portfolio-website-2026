@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { m } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
 import { PROJECT_SUMMARIES, QA_ITEMS } from '../data/projects';
 import { FitDisplayHeadline } from '../components/FitDisplayHeadline';
 import { BackspaceText } from '../components/BackspaceText';
@@ -176,6 +177,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               <p className="mx-auto mt-3 max-w-[600px] text-[0.9375rem] sm:text-[0.96875rem] font-normal leading-[1.6] text-muted">
                 {featuredProject.heroTagline ?? featuredProject.summary}
               </p>
+
+              <span className="mt-5 sm:mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-accent-bg px-6 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] font-medium tracking-[0.01em] text-accent-fg whitespace-nowrap transition-colors duration-150 group-hover:bg-accent-bg-hover motion-reduce:transition-none">
+                <span>Read More</span>
+                <ArrowRight
+                  size={15}
+                  strokeWidth={1.75}
+                  className="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  aria-hidden="true"
+                />
+              </span>
             </div>
           </a>
         </article>
@@ -188,11 +199,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           <hr className="border-0 h-px w-full bg-hairline" />
 
           <m.div
+            id="about"
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={HERO_TRANSITION}
-            className="pt-14 sm:pt-16"
+            className="scroll-mt-10 pt-14 sm:scroll-mt-12 sm:pt-16"
           >
             <p className="editorial-lead">
               Hey, I&rsquo;m Micah—a UX researcher and designer in Atlanta, Georgia. I start with
@@ -205,7 +217,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               <div>
                 <h2 className="micro-label text-muted">SKILLS &amp; SERVICES</h2>
                 <p className="mt-3 text-[0.96875rem] sm:text-[1rem] font-medium leading-[1.55] text-ink">
-                  Ethnographic Fieldwork, User Research, Market Research, Usability Testing, UX Design
+                  Ethnographic Fieldwork, User Research, Market Research, Usability Testing
                 </p>
               </div>
               <div>
@@ -235,11 +247,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               <p>
                 I&apos;m looking for full-time UX research or design roles in 2027. With
                 Anthropology and Psychology degrees from Georgia State and a UX/UI certificate from
-                Georgia Tech, I base design choices on how people actually act. I built that
-                foundation through 100+ interviews, 200+ hours of usability testing at Sago and
-                Schlesinger Group, and three ethnographic studies. Across my freelance work, Tech
-                for Campaigns, and ten case studies, I put those findings straight into accessible,
-                responsive builds.
+                Georgia Tech, I have a strong background in user research. I built that foundation
+                through 100+ interviews, 200+ hours of usability testing at Sago and Schlesinger
+                Group, and three ethnographic studies. Across my freelance work, Tech for
+                Campaigns, and ten case studies, I put those findings straight into accessible,
+                responsive designs.
               </p>
             </div>
           </m.section>

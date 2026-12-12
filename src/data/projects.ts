@@ -51,19 +51,27 @@ export interface QaItem {
 export const QA_ITEMS: QaItem[] = [
   {
     question: 'How I got started in user research',
-    answer: [
-      "My route into UX wasn't a straight line, and I'm glad it worked out that way. I started out doing freelance digital art and visual design. Making things look good was fun, yet I kept wondering about the people on the other side of the screen—what caught their eye, what slowed them down, and how they actually made choices.",
-      "That curiosity pushed me to study psychology and anthropology at Georgia State University. Psychology helped me understand how people think and process information. Anthropology got me out into real spaces to watch everyday routines and ask open-ended questions. Instead of guessing what people wanted, I learned how to spot the gap between what they say they do and what they actually do.",
-    ],
+    answer:
+      "My route into UX wasn't a straight line, and I'm glad it worked out that way—starting out in freelance digital art and visual design made me curious about the people behind the screen, which led me to study psychology and anthropology at Georgia State University to understand how people think, observe everyday routines in real spaces, ask open-ended questions, and spot the gap between what people say they do and what they do.",
   },
   {
     question: "What I've been working on",
     answer:
-      "Along with product design, I'm working on The Mindfulness Method—a hands-on field guide pulling ethnographic fieldwork, psychology, and UX research into one practical approach to human-centered work. When I'm between projects, I write about qualitative methods and try out new software. I'm also looking for my next full-time UX research or product design role.",
+      "Along with product design, I'm working on The Mindfulness Method—a hands-on field guide pulling ethnographic fieldwork, psychology, and UX research into one practical approach to human-centered work. When I'm between projects, I write about qualitative methods and try out new software.",
   },
   {
     question: "What I'm curious about",
     answer:
       "I care most about tech that helps people out without fighting for their attention. A lot of my time goes into accessible design and seeing how tools like AI fit into normal daily habits. When I step away from research, I still tinker—putting together and fixing custom PCs or messing around with new design software.",
+  },
+  {
+    question: 'How AI fits into the way I work',
+    answer:
+      "I see AI as a practical helper for speeding up routine legwork, not a replacement for paying attention to real people. It helps me sort through rough drafts, explore layouts faster, or test variations when I'm building a prototype, while I stay in charge of the judgment calls. When it comes to understanding human behavior, there's still no shortcut for talking to people directly and checking what happens in the real world.",
+  },
+  {
+    question: 'What I look for in a good team',
+    answer:
+      "I look for teammates who stay curious when the answer isn't clear. The best teams leave space for honest questions, share context openly, and care just as much about the person using the product as the roadmap—testing assumptions together, listening closely, and keeping the work human.",
   },
 ];
