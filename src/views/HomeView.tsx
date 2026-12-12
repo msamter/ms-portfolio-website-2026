@@ -234,39 +234,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 </p>
               </div>
             </div>
-
-            {/* Outlined Resume CTA */}
-            <div className="mt-10 sm:mt-12 text-center">
-              <a
-                href={resumeHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View or download resume PDF"
-                onClick={() =>
-                  trackExternalLinkClick({
-                    label: 'Resume',
-                    url: resumeHref,
-                    location: 'home_about',
-                    category: 'resume',
-                    interaction: 'open',
-                  })
-                }
-                onAuxClick={(e) => {
-                  if (e.button !== 1) return;
-                  trackExternalLinkClick({
-                    label: 'Resume',
-                    url: resumeHref,
-                    location: 'home_about',
-                    category: 'resume',
-                    interaction: 'open',
-                  });
-                }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ink bg-transparent px-6 py-2.5 text-[0.75rem] sm:text-[0.78125rem] font-semibold uppercase tracking-[0.08em] text-ink whitespace-nowrap transition-colors duration-150 hover:border-accent-bg hover:bg-accent-bg hover:text-accent-fg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus motion-reduce:transition-none"
-              >
-                <FileText size={15} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                <span>RESUME</span>
-              </a>
-            </div>
           </m.div>
 
           {/* Small Divider 2: Beneath Skills & Services / Education */}
@@ -329,6 +296,56 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                   </article>
                 );
               })}
+            </div>
+          </m.section>
+
+          {/* Small Divider 4: Beneath Q&A */}
+          <hr className="my-14 sm:my-16 border-0 h-px w-full bg-hairline" />
+
+          {/* Background Section */}
+          <m.section
+            aria-labelledby="background-heading"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={SECTION_TRANSITION}
+          >
+            <h2 id="background-heading" className="micro-label text-muted">
+              BACKGROUND
+            </h2>
+            <p className="mt-4 text-[1.0625rem] sm:text-[1.125rem] font-medium tracking-[-0.015em] text-ink">
+              Resume and Curriculum Vitae
+            </p>
+            <div className="mt-6">
+              <a
+                href={resumeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="View or download resume PDF"
+                onClick={() =>
+                  trackExternalLinkClick({
+                    label: 'Resume',
+                    url: resumeHref,
+                    location: 'home_background',
+                    category: 'resume',
+                    interaction: 'open',
+                  })
+                }
+                onAuxClick={(e) => {
+                  if (e.button !== 1) return;
+                  trackExternalLinkClick({
+                    label: 'Resume',
+                    url: resumeHref,
+                    location: 'home_background',
+                    category: 'resume',
+                    interaction: 'open',
+                  });
+                }}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ink bg-transparent px-6 py-2.5 text-[0.75rem] sm:text-[0.78125rem] font-semibold uppercase tracking-[0.08em] text-ink whitespace-nowrap transition-colors duration-150 hover:border-accent-bg hover:bg-accent-bg hover:text-accent-fg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus motion-reduce:transition-none"
+              >
+                <span>RESUME</span>
+                <FileText size={15} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+              </a>
             </div>
           </m.section>
         </div>
