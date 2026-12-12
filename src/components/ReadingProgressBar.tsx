@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { m, useScroll, useSpring } from 'motion/react';
-import { useAccessibility } from '../context/AccessibilityContext';
+import { useAccessibilitySettings } from '../context/AccessibilityContext';
 
 interface ReadingProgressBarProps {
   targetRef: React.RefObject<HTMLElement | null>;
@@ -15,7 +15,7 @@ const SPRING_CONFIG = {
 export const ReadingProgressBar: React.FC<ReadingProgressBarProps> = ({
   targetRef,
 }) => {
-  const { settings, systemReducedMotion } = useAccessibility();
+  const { settings, systemReducedMotion } = useAccessibilitySettings();
   const prefersReducedMotion = systemReducedMotion || settings.reduceMotion;
   const [headerHeight, setHeaderHeight] = useState(64);
 

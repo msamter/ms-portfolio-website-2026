@@ -121,7 +121,7 @@ export const AccessibilityDialog: React.FC = () => {
 
       if (event.key !== 'Tab' || !dialogRef.current) return;
       const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+        'button:not(:disabled):not([tabindex="-1"]), [href]:not([tabindex="-1"]), input:not(:disabled):not([tabindex="-1"]), select:not(:disabled):not([tabindex="-1"]), textarea:not(:disabled):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])'
       );
       if (focusable.length === 0) return;
 
@@ -142,6 +142,35 @@ export const AccessibilityDialog: React.FC = () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, closePanel]);
+
+  const handleRadioGroupKeyDown = <T extends string>(
+    event: React.KeyboardEvent<HTMLDivElement>,
+    options: ReadonlyArray<{ value: T; label: string }>,
+    currentValue: T,
+    onSelect: (option: { value: T; label: string }) => void
+  ) => {
+    const currentIndex = options.findIndex((opt) => opt.value === currentValue);
+    if (currentIndex < 0) return;
+
+    let nextIndex = -1;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (currentIndex + 1) % options.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (currentIndex - 1 + options.length) % options.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = options.length - 1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    const nextOption = options[nextIndex];
+    onSelect(nextOption);
+    const radios = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+    radios[nextIndex]?.focus();
+  };
 
   const hasCustomizations = activeCount > 0;
 
@@ -208,6 +237,11 @@ export const AccessibilityDialog: React.FC = () => {
                 <div
                   role="radiogroup"
                   aria-label="Appearance and contrast mode"
+                  onKeyDown={(e) =>
+                    handleRadioGroupKeyDown(e, THEME_OPTIONS, settings.theme, (option) =>
+                      updateSetting('theme', option.value, `${option.label} appearance selected.`)
+                    )
+                  }
                   className="mt-2.5 grid grid-cols-1 min-[340px]:grid-cols-3 gap-1.5 rounded-[8px] border border-hairline bg-stage p-1"
                 >
                   {THEME_OPTIONS.map((option) => {
@@ -218,6 +252,7 @@ export const AccessibilityDialog: React.FC = () => {
                         type="button"
                         role="radio"
                         aria-checked={selected}
+                        tabIndex={selected ? 0 : -1}
                         onClick={() =>
                           updateSetting(
                             'theme',
@@ -244,6 +279,11 @@ export const AccessibilityDialog: React.FC = () => {
                 <div
                   role="radiogroup"
                   aria-label="Text size scale"
+                  onKeyDown={(e) =>
+                    handleRadioGroupKeyDown(e, TEXT_SCALE_OPTIONS, settings.textScale, (option) =>
+                      updateSetting('textScale', option.value, `Text size set to ${option.label}.`)
+                    )
+                  }
                   className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-[8px] border border-hairline bg-stage p-1"
                 >
                   {TEXT_SCALE_OPTIONS.map((option) => {
@@ -254,6 +294,7 @@ export const AccessibilityDialog: React.FC = () => {
                         type="button"
                         role="radio"
                         aria-checked={selected}
+                        tabIndex={selected ? 0 : -1}
                         onClick={() =>
                           updateSetting(
                             'textScale',

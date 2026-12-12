@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useAccessibility } from '../context/AccessibilityContext';
+import { useAccessibilitySettings } from '../context/AccessibilityContext';
 
 export interface BackspaceTextProps {
   /** Ordered sequence of phrases; computes shared prefix and backspaces only to divergence. */
@@ -48,7 +48,7 @@ export const BackspaceText: React.FC<BackspaceTextProps> = ({
 }) => {
   const finalPhrase = phrases[phrases.length - 1] ?? '';
 
-  const { settings, systemReducedMotion } = useAccessibility();
+  const { settings, systemReducedMotion } = useAccessibilitySettings();
   const prefersReducedMotion = settings.reduceMotion || systemReducedMotion;
 
   const [displayText, setDisplayText] = useState<string>(() =>

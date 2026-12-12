@@ -62,6 +62,16 @@ export const Footer: React.FC<FooterProps> = React.memo(({ onEmailClick }) => {
               e.preventDefault();
               onEmailClick();
             }}
+            onAuxClick={(e) => {
+              if (e.button !== 1) return;
+              trackExternalLinkClick({
+                label: 'Email',
+                url: `mailto:${CONTACT_EMAIL}`,
+                location: 'footer',
+                category: 'contact',
+                interaction: 'open',
+              });
+            }}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-2 text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-ink editorial-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus whitespace-nowrap"
           >
             <ProtonMailIcon size={14} strokeWidth={1.75} className="shrink-0" />

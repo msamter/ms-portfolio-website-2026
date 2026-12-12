@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { useAccessibility } from '../context/AccessibilityContext';
+import { useAccessibilitySettings } from '../context/AccessibilityContext';
 
 interface FitDisplayHeadlineProps {
   text: string;
@@ -27,7 +27,7 @@ export const FitDisplayHeadline: React.FC<FitDisplayHeadlineProps> = React.memo(
   maxFontSize,
   reservedAspectRatio,
 }) => {
-  const { settings } = useAccessibility();
+  const { settings } = useAccessibilitySettings();
   const effectiveHeightScale = settings.readableFont ? 1 : heightScale;
   const effectiveLetterSpacing = settings.readableFont ? '-0.02em' : letterSpacing;
   const effectiveWordSpacing = settings.readableFont ? '0.02em' : wordSpacing;

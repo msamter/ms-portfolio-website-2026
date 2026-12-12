@@ -1,10 +1,78 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Component, type ReactNode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useAccessibility } from '../context/AccessibilityContext';
 
 const loadAccessibilityDialog = () =>
   import('./AccessibilityDialog').then((mod) => ({ default: mod.AccessibilityDialog }));
 
 const AccessibilityDialog = lazy(loadAccessibilityDialog);
+
+interface DialogErrorBoundaryProps {
+  isOpen: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+interface DialogErrorBoundaryState {
+  hasError: boolean;
+}
+
+class DialogErrorBoundary extends Component<DialogErrorBoundaryProps, DialogErrorBoundaryState> {
+  state: DialogErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): DialogErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: DialogErrorBoundaryProps): void {
+    if (!prevProps.isOpen && this.props.isOpen && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError && this.props.isOpen) {
+      return (
+        <div className="fixed inset-0 z-50 flex items-end justify-end p-3 sm:items-center sm:justify-end sm:p-5">
+          <div
+            aria-hidden="true"
+            onClick={this.props.onClose}
+            className="fixed inset-0 bg-black/35"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="a11y-error-title"
+            className="relative z-10 w-full max-w-[360px] rounded-[10px] border border-hairline bg-surface p-5 text-ink shadow-lg"
+          >
+            <h2 id="a11y-error-title" className="text-[1rem] font-semibold text-ink">
+              Could not load settings
+            </h2>
+            <p className="mt-2 text-[0.875rem] leading-[1.5] text-ink-body">
+              The settings panel failed to load. Reload the page to fetch the latest version.
+            </p>
+            <div className="mt-4 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={this.props.onClose}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[6px] border border-hairline bg-surface px-3.5 text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-ink hover:bg-stage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[6px] bg-accent-bg px-3.5 text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-accent-fg hover:bg-accent-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                Reload
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 /** Clean universal accessibility mark drawn on a 24x24 grid */
 export const AccessibilityMark: React.FC<{ size?: number; className?: string }> = ({
@@ -32,7 +100,7 @@ export const AccessibilityMark: React.FC<{ size?: number; className?: string }> 
 );
 
 export const AccessibilityControls: React.FC = () => {
-  const { activeCount, isOpen, announcement, togglePanel } = useAccessibility();
+  const { activeCount, isOpen, announcement, togglePanel, closePanel } = useAccessibility();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [shouldMountDialog, setShouldMountDialog] = useState(isOpen);
 
@@ -90,9 +158,11 @@ export const AccessibilityControls: React.FC = () => {
 
       {/* Lazy-loaded Accessible Settings Dialog */}
       {shouldMountDialog && (
-        <Suspense fallback={null}>
-          <AccessibilityDialog />
-        </Suspense>
+        <DialogErrorBoundary isOpen={isOpen} onClose={closePanel}>
+          <Suspense fallback={null}>
+            <AccessibilityDialog />
+          </Suspense>
+        </DialogErrorBoundary>
       )}
     </>
   );

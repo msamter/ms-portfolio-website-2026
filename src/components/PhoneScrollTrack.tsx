@@ -8,7 +8,7 @@ import {
 } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { withBase } from '../utils/paths';
-import { useAccessibility } from '../context/AccessibilityContext';
+import { useAccessibilitySettings } from '../context/AccessibilityContext';
 
 export interface PhoneSlide {
   id: string;
@@ -329,7 +329,7 @@ const StickyPhoneScrollTrack: React.FC<{
     const railRef = useRef<HTMLDivElement | null>(null);
     const [maxTranslateX, setMaxTranslateX] = useState(0);
     const [stickyTopPx, setStickyTopPx] = useState(64);
-    const { settings } = useAccessibility();
+    const { settings } = useAccessibilitySettings();
 
     const total = slides.length;
 
@@ -579,7 +579,7 @@ export const PhoneScrollTrack: React.FC<PhoneScrollTrackProps> = React.memo(
     className = '',
     frameAspect = '740/1420',
   }) => {
-    const { settings, systemReducedMotion } = useAccessibility();
+    const { settings, systemReducedMotion } = useAccessibilitySettings();
     const prefersReducedMotion = systemReducedMotion || settings.reduceMotion;
     const isShortViewport = useCompactViewportHeight();
     const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});

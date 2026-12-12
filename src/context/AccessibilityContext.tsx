@@ -122,9 +122,12 @@ export function applyAccessibilityAttributes(settings: AccessibilitySettings): v
   }
 }
 
-interface AccessibilityContextValue {
+export interface AccessibilitySettingsContextValue {
   settings: AccessibilitySettings;
   systemReducedMotion: boolean;
+}
+
+interface AccessibilityPanelContextValue {
   activeCount: number;
   isOpen: boolean;
   announcement: string;
@@ -139,7 +142,12 @@ interface AccessibilityContextValue {
   resetSettings: () => void;
 }
 
-const AccessibilityContext = createContext<AccessibilityContextValue | null>(null);
+interface AccessibilityContextValue
+  extends AccessibilitySettingsContextValue,
+    AccessibilityPanelContextValue {}
+
+const AccessibilitySettingsContext = createContext<AccessibilitySettingsContextValue | null>(null);
+const AccessibilityPanelContext = createContext<AccessibilityPanelContextValue | null>(null);
 
 export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const initialRef = useRef<{
@@ -341,10 +349,16 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
     return count;
   }, [settings, systemReducedMotion]);
 
-  const value = useMemo<AccessibilityContextValue>(
+  const settingsValue = useMemo<AccessibilitySettingsContextValue>(
     () => ({
       settings,
       systemReducedMotion,
+    }),
+    [settings, systemReducedMotion]
+  );
+
+  const panelValue = useMemo<AccessibilityPanelContextValue>(
+    () => ({
       activeCount,
       isOpen,
       announcement,
@@ -355,8 +369,6 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
       resetSettings,
     }),
     [
-      settings,
-      systemReducedMotion,
       activeCount,
       isOpen,
       announcement,
@@ -369,16 +381,33 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   return (
-    <AccessibilityContext.Provider value={value}>
-      {children}
-    </AccessibilityContext.Provider>
+    <AccessibilitySettingsContext.Provider value={settingsValue}>
+      <AccessibilityPanelContext.Provider value={panelValue}>
+        {children}
+      </AccessibilityPanelContext.Provider>
+    </AccessibilitySettingsContext.Provider>
   );
 };
 
-export function useAccessibility(): AccessibilityContextValue {
-  const ctx = useContext(AccessibilityContext);
+export function useAccessibilitySettings(): AccessibilitySettingsContextValue {
+  const ctx = useContext(AccessibilitySettingsContext);
   if (!ctx) {
-    throw new Error('useAccessibility must be used within AccessibilityProvider');
+    throw new Error('useAccessibilitySettings must be used within AccessibilityProvider');
   }
   return ctx;
+}
+
+export function useAccessibility(): AccessibilityContextValue {
+  const settingsCtx = useContext(AccessibilitySettingsContext);
+  const panelCtx = useContext(AccessibilityPanelContext);
+  if (!settingsCtx || !panelCtx) {
+    throw new Error('useAccessibility must be used within AccessibilityProvider');
+  }
+  return useMemo(
+    () => ({
+      ...settingsCtx,
+      ...panelCtx,
+    }),
+    [settingsCtx, panelCtx]
+  );
 }

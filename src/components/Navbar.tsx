@@ -229,6 +229,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                   <a
                     key={item.path}
                     href={withBase(item.path)}
+                    data-a11y-link-card="true"
                     aria-current={active ? 'page' : undefined}
                     onClick={(e) => handleLinkClick(e, item.path, 'navbar_mobile')}
                     onAuxClick={(e) => {
@@ -242,7 +243,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                         : 'text-muted hover:text-ink'
                     }`}
                   >
-                    <span className={active ? 'editorial-underline' : undefined}>
+                    <span
+                      data-a11y-link-label="true"
+                      className={active ? 'editorial-underline' : undefined}
+                    >
                       {item.label}
                     </span>
                   </a>

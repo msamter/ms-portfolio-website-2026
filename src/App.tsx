@@ -599,6 +599,16 @@ function AppContent() {
                       interaction: 'open',
                     })
                   }
+                  onAuxClick={(e) => {
+                    if (e.button !== 1) return;
+                    trackExternalLinkClick({
+                      label: 'Open Mail',
+                      url: `mailto:${CONTACT_EMAIL}`,
+                      location: 'email_toast',
+                      category: 'contact',
+                      interaction: 'open',
+                    });
+                  }}
                   className="inline-flex min-h-[44px] -my-2 items-center gap-1.5 whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-accent-fg/85 hover:text-accent-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-fg"
                 >
                   <Mail size={12} strokeWidth={1.75} aria-hidden="true" />

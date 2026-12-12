@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { m, useMotionValue } from 'motion/react';
-import { useAccessibility } from '../context/AccessibilityContext';
+import { useAccessibilitySettings } from '../context/AccessibilityContext';
 
 type CursorMode = 'default' | 'pointer' | 'project';
 
@@ -43,12 +43,14 @@ function resolveCursorMode(target: EventTarget | null): CursorMode {
 }
 
 export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
-  const { settings, systemReducedMotion } = useAccessibility();
+  const { settings, systemReducedMotion } = useAccessibilitySettings();
   const [enabled, setEnabled] = useState(false);
+  const [hasActivated, setHasActivated] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [mode, setMode] = useState<CursorMode>('default');
 
+  const activatedRef = useRef(false);
   const visibleRef = useRef(false);
   const pressedRef = useRef(false);
   const modeRef = useRef<CursorMode>('default');
@@ -106,6 +108,17 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
       target instanceof Element &&
       (target.tagName === 'IFRAME' || Boolean(target.closest('[data-native-cursor="true"]')));
 
+    const showCursor = () => {
+      if (!activatedRef.current) {
+        activatedRef.current = true;
+        setHasActivated(true);
+      }
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setVisible(true);
+      }
+    };
+
     const hideCursor = () => {
       lastTargetRef.current = null;
       if (visibleRef.current) {
@@ -132,11 +145,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
 
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-
-      if (!visibleRef.current) {
-        visibleRef.current = true;
-        setVisible(true);
-      }
+      showCursor();
 
       if (e.target !== lastTargetRef.current) {
         lastTargetRef.current = e.target;
@@ -150,6 +159,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
 
     // Hide immediately when crossing into a cross-origin iframe or leaving the document viewport
     const handlePointerOver = (e: PointerEvent) => {
+      if (!visibleRef.current) return;
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       if (isNativeCursorTarget(e.target)) {
         hideCursor();
@@ -157,6 +167,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
     };
 
     const handlePointerOut = (e: PointerEvent) => {
+      if (!visibleRef.current) return;
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       if (e.relatedTarget === null || isNativeCursorTarget(e.relatedTarget)) {
         hideCursor();
@@ -171,6 +182,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
       }
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
+      showCursor();
       if (!pressedRef.current) {
         pressedRef.current = true;
         setPressed(true);
@@ -197,10 +209,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
       if (isNativeCursorTarget(e.target)) return;
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      if (!visibleRef.current) {
-        visibleRef.current = true;
-        setVisible(true);
-      }
+      showCursor();
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -228,7 +237,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ route }) => {
     };
   }, [enabled, mouseX, mouseY]);
 
-  if (!enabled || typeof document === 'undefined') {
+  if (!enabled || !hasActivated || typeof document === 'undefined') {
     return null;
   }
 

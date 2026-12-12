@@ -37,7 +37,7 @@ const HeroSmartphoneShowcase: React.FC<{
   return (
     <section
       aria-label={`${projectTitle} showcase`}
-      className="relative z-0 flex min-h-[calc(100svh_-_58px)] w-full flex-col items-center justify-center overflow-x-clip py-8 sm:min-h-0 sm:flex-row sm:py-0"
+      className="relative z-0 flex min-h-[calc(100svh_-_3.625rem)] w-full flex-col items-center justify-center overflow-x-clip py-8 sm:min-h-0 sm:flex-row sm:py-0"
     >
       <m.div
         initial={{ y: 88 }}
@@ -126,8 +126,8 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
       <header
         className={
           project.heroImages?.src
-            ? 'relative z-10 mx-auto flex min-h-[calc(100svh_-_58px)] max-w-[1100px] flex-col justify-center px-5 py-8 text-center sm:min-h-[max(200px,calc(100svh_-_58px_-_min(99vw,166svh,1780px)_*_0.2257))] sm:px-10 sm:py-6'
-            : 'relative z-10 mx-auto flex min-h-[calc(100svh_-_58px)] max-w-[1100px] flex-col justify-center px-5 py-8 text-center sm:min-h-[max(200px,calc(100svh_-_58px_-_min(108vw,180svh,1920px)_*_0.2156))] sm:px-10 sm:py-6'
+            ? 'relative z-10 mx-auto flex min-h-[calc(100svh_-_3.625rem)] max-w-[1100px] flex-col justify-center px-5 py-8 text-center sm:min-h-[max(200px,calc(100svh_-_3.625rem_-_min(99vw,166svh,1780px)_*_0.2257))] sm:px-10 sm:py-6'
+            : 'relative z-10 mx-auto flex min-h-[calc(100svh_-_3.625rem)] max-w-[1100px] flex-col justify-center px-5 py-8 text-center sm:min-h-[max(200px,calc(100svh_-_3.625rem_-_min(108vw,180svh,1920px)_*_0.2156))] sm:px-10 sm:py-6'
         }
       >
         <m.div
@@ -160,7 +160,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
       {/* Structured Editorial Narrative Column (760px) */}
       <div className="relative z-10 mx-auto max-w-[760px] px-5 pt-0 sm:px-8 sm:pt-20">
         {/* Four-Part Metadata Bar — full viewing window on mobile so Overview sits below the fold */}
-        <div className="-mx-1.5 flex min-h-[calc(100svh_-_58px)] flex-col justify-center px-1.5 py-8 sm:mx-0 sm:block sm:min-h-0 sm:px-0 sm:py-0">
+        <div className="-mx-1.5 flex min-h-[calc(100svh_-_3.625rem)] flex-col justify-center px-1.5 py-8 sm:mx-0 sm:block sm:min-h-0 sm:px-0 sm:py-0">
           <section
             aria-label="Project Metadata"
             className="grid grid-cols-1 gap-x-10 gap-y-8 border-y border-hairline py-10 sm:grid-cols-2 sm:gap-y-7 sm:py-8"
