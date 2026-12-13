@@ -11,7 +11,6 @@ interface FooterProps {
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/micahsamter/';
 const GITHUB_URL = 'https://github.com/msamter';
-const MEDIUM_URL = 'https://medium.com/@micahsamter';
 const RESUME_PDF_PATH = 'assets/Micah-Samter-Resume-2026.pdf';
 
 const ProtonMailIcon: React.FC<{ size?: number; strokeWidth?: number; className?: string }> = ({
@@ -35,25 +34,6 @@ const ProtonMailIcon: React.FC<{ size?: number; strokeWidth?: number; className?
     <path d="M3 6.2c0-1 1.1-1.6 1.9-.9L12 11l7.1-5.7c.8-.7 1.9-.1 1.9.9v11.3c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V6.2Z" />
     <path d="M16.5 7.4v12.1" />
     <path d="M3 10.5 12 16.5l4.5-3" />
-  </svg>
-);
-
-const MediumIcon: React.FC<{ size?: number; className?: string }> = ({
-  size = 14,
-  className = '',
-}) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    aria-hidden="true"
-    className={className}
-  >
-    <circle cx="7.35" cy="12" r="4.5" />
-    <ellipse cx="15.6" cy="12" rx="2.25" ry="4.2" />
-    <ellipse cx="20.2" cy="12" rx="0.95" ry="3.7" />
   </svg>
 );
 
@@ -154,34 +134,6 @@ export const Footer: React.FC<FooterProps> = React.memo(({ onEmailClick }) => {
           >
             <Github size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             <span>GITHUB</span>
-          </a>
-          <a
-            href={MEDIUM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() =>
-              trackExternalLinkClick({
-                label: 'Medium',
-                url: MEDIUM_URL,
-                location: 'footer',
-                category: 'social',
-                interaction: 'open',
-              })
-            }
-            onAuxClick={(e) => {
-              if (e.button !== 1) return;
-              trackExternalLinkClick({
-                label: 'Medium',
-                url: MEDIUM_URL,
-                location: 'footer',
-                category: 'social',
-                interaction: 'open',
-              });
-            }}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-2 text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-ink editorial-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus whitespace-nowrap"
-          >
-            <MediumIcon size={14} className="shrink-0" />
-            <span>MEDIUM</span>
           </a>
           <a
             href={resumeHref}
