@@ -10,7 +10,7 @@ const __dirname = path.dirname(__filename);
 
 const SITE_ROUTES = [
   { path: '', changefreq: 'monthly', priority: '1.0' },
-  { path: 'Work', changefreq: 'monthly', priority: '0.9' },
+  { path: 'work', changefreq: 'monthly', priority: '0.9' },
 ] as const;
 
 export default defineConfig(({ command }) => {

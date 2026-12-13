@@ -20,7 +20,7 @@ This file defines the architecture, design tokens, accessibility requirements, i
 
 ### Routing & Base Path Rules
 - Routing is a custom History API SPA router in `src/App.tsx` (do not introduce React Router unless explicitly requested).
-- **Canonical routes:** `/` (Home) and `/Work` (case-sensitive primary case study route). Legacy paths (`/work`, `/work/wellbe`, `/work/holistic-mental-health`) permanently redirect in `vercel.json` and canonicalize client-side to `/Work`. Additional case studies resolve at `/work/:slug`.
+- **Canonical routes:** `/` (Home) and `/work` (lowercase primary case study route). Legacy paths (`/Work`, `/work/wellbe`, `/work/holistic-mental-health`) permanently redirect in `vercel.json` and canonicalize client-side to `/work`. Additional case studies resolve at `/work/:slug`.
 - **Always use `withBase()` / `stripBase()`** from `src/utils/paths.ts` for internal hrefs and static asset paths so builds work both at `/` and under `VITE_BASE_PATH`.
 - **Always check `isModifiedEvent(e)`** from `src/utils/paths.ts` before calling `e.preventDefault()` on SPA `<a>` click handlers so Cmd/Ctrl/Shift/Alt/middle-click opens natively in a new tab/window.
 - Wrap `window.history.pushState` / `replaceState` in `try/catch` to avoid throwing inside sandboxed frames.

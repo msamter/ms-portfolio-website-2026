@@ -2,18 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
-      "source": "/work",
-      "destination": "/Work",
+      "source": "/Work",
+      "destination": "/work",
       "permanent": true
     },
     {
       "source": "/work/wellbe",
-      "destination": "/Work",
+      "destination": "/work",
       "permanent": true
     },
     {
       "source": "/work/holistic-mental-health",
-      "destination": "/Work",
+      "destination": "/work",
       "permanent": true
     }
   ],

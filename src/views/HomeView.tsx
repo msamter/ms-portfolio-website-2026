@@ -119,7 +119,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
       >
         <article aria-label="Featured Case Study">
           <a
-            href={withBase('/Work')}
+            href={withBase('/work')}
             data-a11y-link-card="true"
             onFocus={prefetchCaseStudyHero}
             onPointerDown={prefetchCaseStudyHero}
@@ -130,7 +130,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 project: featuredProject.displayTitle,
                 slug: featuredProject.slug,
                 location: 'home_featured_card',
-                destination: '/Work',
+                destination: '/work',
               });
             }}
             onClick={(e) => {
@@ -138,11 +138,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 project: featuredProject.displayTitle,
                 slug: featuredProject.slug,
                 location: 'home_featured_card',
-                destination: '/Work',
+                destination: '/work',
               });
               if (isModifiedEvent(e)) return;
               e.preventDefault();
-              onNavigate('/Work');
+              onNavigate('/work');
             }}
             className="group block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-4 sm:focus-visible:outline-offset-8 focus-visible:outline-focus"
           >

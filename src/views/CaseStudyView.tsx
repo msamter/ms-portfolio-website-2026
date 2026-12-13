@@ -623,7 +623,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
             <a
               href={withBase(
                 nextProject.slug === CASE_STUDIES[0]?.slug
-                  ? '/Work'
+                  ? '/work'
                   : `/work/${nextProject.slug}`
               )}
               data-a11y-link-card="true"
@@ -631,7 +631,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
                 if (e.button !== 1) return;
                 const destination =
                   nextProject.slug === CASE_STUDIES[0]?.slug
-                    ? '/Work'
+                    ? '/work'
                     : `/work/${nextProject.slug}`;
                 trackWorkProjectClick({
                   project: nextProject.displayTitle,
@@ -643,7 +643,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
               onClick={(e) => {
                 const destination =
                   nextProject.slug === CASE_STUDIES[0]?.slug
-                    ? '/Work'
+                    ? '/work'
                     : `/work/${nextProject.slug}`;
                 trackWorkProjectClick({
                   project: nextProject.displayTitle,

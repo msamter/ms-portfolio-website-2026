@@ -106,7 +106,7 @@ const NOT_FOUND_META = {
     "The page you're looking for doesn't exist. Return to Micah Samter's UX research and design portfolio.",
 };
 
-const PRIMARY_WORK_ROUTE = '/Work';
+const PRIMARY_WORK_ROUTE = '/work';
 
 const LEGACY_ROUTE_REDIRECTS: Record<string, string> = {
   '/work': PRIMARY_WORK_ROUTE,
@@ -288,7 +288,7 @@ function AppContent() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Canonicalize legacy URLs in the address bar (e.g., /work, /work/wellbe -> /Work) while preserving query/hash
+  // Canonicalize legacy URLs in the address bar (e.g., /Work, /work/wellbe -> /work) while preserving query/hash
   useEffect(() => {
     const rawPath = stripBase(window.location.pathname);
     const canonicalPath = normalizePath(rawPath);

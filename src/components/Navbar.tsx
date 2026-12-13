@@ -10,7 +10,7 @@ interface NavbarProps {
 }
 
 const ABOUT_ROUTE = '/#about';
-const WORK_ROUTE = '/Work';
+const WORK_ROUTE = '/work';
 
 const NAV_ITEMS = [
   { label: 'ABOUT', path: ABOUT_ROUTE },
