@@ -43,7 +43,10 @@ function shouldSkipIdlePrefetch(): boolean {
   ).connection;
   if (!conn) return false;
   return Boolean(
-    conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g'
+    conn.saveData ||
+      conn.effectiveType === '3g' ||
+      conn.effectiveType === '2g' ||
+      conn.effectiveType === 'slow-2g'
   );
 }
 
@@ -64,7 +67,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
     }
   }, []);
 
-  // Quietly warm the WELLBE+ hero WebP after Home paint unless user has Save-Data or slow-2g active
+  // Quietly warm the WELLBE+ hero WebP after Home paint unless user has Save-Data or slow cellular active
   useEffect(() => {
     if (typeof window === 'undefined' || shouldSkipIdlePrefetch()) return;
     const win = window as Window & {

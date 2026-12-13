@@ -279,6 +279,7 @@ const DemoUtilityBar: React.FC<DemoUtilityBarProps> = React.memo(
             className="group inline-flex min-h-[44px] items-center gap-1.5 text-[0.6875rem] sm:text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-ink editorial-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <span>Open Fullscreen</span>
+            <span className="sr-only"> (opens in a new tab)</span>
             <ArrowUpRight
               size={13}
               strokeWidth={1.75}

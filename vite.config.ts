@@ -101,6 +101,58 @@ ${urlEntries}
 `;
             fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
           }
+
+          // Emit a dedicated static HTML entrypoint for /work so non-JS social crawlers
+          // (LinkedIn, Slack, X, iMessage) read WELLBE+-specific Open Graph & Twitter tags.
+          const indexHtmlPath = path.join(distDir, 'index.html');
+          if (fs.existsSync(indexHtmlPath)) {
+            const workUrl = `${siteBaseUrl}work`;
+            const workTitle = 'WELLBE+ — UX Case Study | Micah Samter';
+            const workDescription =
+              'WELLBE+ UX research &amp; product design case study by Micah Samter: 50 surveys, 7 interviews, and a 22-app audit behind a holistic mental health app.';
+
+            const workHtml = fs
+              .readFileSync(indexHtmlPath, 'utf8')
+              .replace(/<title>[\s\S]*?<\/title>/, `<title>${workTitle}</title>`)
+              .replace(
+                /<meta\s+name="description"[\s\S]*?\/>/,
+                `<meta name="description" content="${workDescription}" />`
+              )
+              .replace(
+                /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
+                `<link rel="canonical" href="${workUrl}" />`
+              )
+              .replace(
+                /<meta\s+property="og:type"\s+content="[^"]*"\s*\/>/,
+                `<meta property="og:type" content="article" />`
+              )
+              .replace(
+                /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+                `<meta property="og:url" content="${workUrl}" />`
+              )
+              .replace(
+                /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+                `<meta property="og:title" content="${workTitle}" />`
+              )
+              .replace(
+                /<meta\s+property="og:description"[\s\S]*?\/>/,
+                `<meta property="og:description" content="${workDescription}" />`
+              )
+              .replace(
+                /<meta\s+name="twitter:url"\s+content="[^"]*"\s*\/>/,
+                `<meta name="twitter:url" content="${workUrl}" />`
+              )
+              .replace(
+                /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+                `<meta name="twitter:title" content="${workTitle}" />`
+              )
+              .replace(
+                /<meta\s+name="twitter:description"[\s\S]*?\/>/,
+                `<meta name="twitter:description" content="${workDescription}" />`
+              );
+
+            fs.writeFileSync(path.join(distDir, 'work.html'), workHtml, 'utf8');
+          }
         },
       },
       // Copies src/assets into dist/ so root-relative URLs like

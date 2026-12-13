@@ -470,6 +470,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
                       className="group inline-flex min-h-[44px] w-full sm:w-fit shrink-0 items-center justify-center gap-2 bg-accent-bg px-5 py-2.5 text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-accent-fg transition-colors duration-150 hover:bg-accent-bg-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
                     >
                       <span>{section.prototypeCta.buttonLabel}</span>
+                      <span className="sr-only"> (opens in a new tab)</span>
                       <ArrowUpRight
                         size={14}
                         strokeWidth={1.75}

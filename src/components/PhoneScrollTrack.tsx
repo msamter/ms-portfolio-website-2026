@@ -551,6 +551,7 @@ const SnapPhoneScrollTrack: React.FC<{
 
         <div
           ref={scrollerRef}
+          role="group"
           tabIndex={0}
           onKeyDown={handleScrollerKeyDown}
           aria-label={`${ariaLabel} horizontal carousel`}

@@ -109,6 +109,7 @@ const NOT_FOUND_META = {
 const PRIMARY_WORK_ROUTE = '/work';
 
 const LEGACY_ROUTE_REDIRECTS: Record<string, string> = {
+  // Lowercase key also canonicalizes mixed-case legacy paths such as /Work -> /work
   '/work': PRIMARY_WORK_ROUTE,
   '/work/wellbe': PRIMARY_WORK_ROUTE,
   '/work/holistic-mental-health': PRIMARY_WORK_ROUTE,

@@ -106,6 +106,7 @@ export const Footer: React.FC<FooterProps> = React.memo(({ onEmailClick }) => {
           >
             <Linkedin size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             <span>LINKEDIN</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
           <a
             href={GITHUB_URL}
@@ -134,12 +135,13 @@ export const Footer: React.FC<FooterProps> = React.memo(({ onEmailClick }) => {
           >
             <Github size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             <span>GITHUB</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
           <a
             href={resumeHref}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="View or download resume PDF"
+            aria-label="Resume PDF (opens in a new tab)"
             onClick={() =>
               trackExternalLinkClick({
                 label: 'Resume',

@@ -66,7 +66,7 @@ const SwitchRow: React.FC<SwitchRowProps> = ({
         className={`relative inline-flex h-[26px] w-[46px] items-center rounded-full border transition-colors duration-150 ${
           checked
             ? 'border-accent-bg bg-accent-bg'
-            : 'border-hairline bg-stage'
+            : 'border-muted bg-stage'
         }`}
       >
         <span
