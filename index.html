@@ -50,7 +50,7 @@
     />
 
     <!-- Structured Data (Schema.org) -->
-    <script type="application/ld+json">
+    <script id="structured-data" type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
@@ -114,7 +114,8 @@
       }
     </script>
 
-    <!-- Browser Favicons (Default Grey, Light Mode Black, Dark Mode White) -->
+    <!-- Browser Favicons (ICO Fallback, Default Grey, Light Mode Black, Dark Mode White) -->
+    <link rel="icon" href="%BASE_URL%favicon.ico" sizes="any" />
     <link
       rel="icon"
       type="image/webp"
@@ -245,6 +246,7 @@
           });
         } else if (
           lower === '/work' ||
+          lower === '/work.html' ||
           lower === '/work/wellbe' ||
           lower === '/work/holistic-mental-health'
         ) {

@@ -109,8 +109,9 @@ const NOT_FOUND_META = {
 const PRIMARY_WORK_ROUTE = '/work';
 
 const LEGACY_ROUTE_REDIRECTS: Record<string, string> = {
-  // Lowercase key also canonicalizes mixed-case legacy paths such as /Work -> /work
+  // Lowercase keys also canonicalize mixed-case and static-entry legacy paths (e.g. /Work, /work.html -> /work)
   '/work': PRIMARY_WORK_ROUTE,
+  '/work.html': PRIMARY_WORK_ROUTE,
   '/work/wellbe': PRIMARY_WORK_ROUTE,
   '/work/holistic-mental-health': PRIMARY_WORK_ROUTE,
 };
@@ -447,45 +448,127 @@ function AppContent() {
       document.head.appendChild(canonical);
     }
 
-    const routeLdId = 'route-structured-data';
-    const existingLd = document.getElementById(routeLdId);
-    if (matchedProject) {
-      const caseStudySchema = {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'Article',
-            headline: `${matchedProject.title} — UX Case Study`,
-            description,
-            url: pageUrl,
-            image: new URL(
-              withBase(
-                matchedProject.heroImages?.src ?? 'assets/social-preview-1.jpg'
-              ),
-              window.location.href
-            ).href,
-            author: {
-              '@type': 'Person',
-              name: 'Micah Samter',
-              url: homeUrl,
-            },
-          },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
-              { '@type': 'ListItem', position: 2, name: matchedProject.displayTitle, item: pageUrl },
-            ],
-          },
-        ],
-      };
-      const script = existingLd ?? document.createElement('script');
-      script.id = routeLdId;
-      script.setAttribute('type', 'application/ld+json');
-      script.textContent = JSON.stringify(caseStudySchema);
-      if (!existingLd) document.head.appendChild(script);
-    } else {
+    const structuredDataId = 'structured-data';
+    const existingLd =
+      document.getElementById(structuredDataId) ??
+      document.head.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
+    if (isNotFound) {
       existingLd?.remove();
+    } else {
+      const schemaGraph = matchedProject
+        ? {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebSite',
+                '@id': `${homeUrl}#website`,
+                name: SITE_NAME,
+                url: homeUrl,
+              },
+              {
+                '@type': 'Person',
+                '@id': `${homeUrl}#person`,
+                name: 'Micah Samter',
+                jobTitle: 'UX Researcher & Designer',
+                url: homeUrl,
+                sameAs: [
+                  'https://www.linkedin.com/in/micahsamter/',
+                  'https://github.com/msamter',
+                ],
+              },
+              {
+                '@type': 'Article',
+                '@id': `${pageUrl}#case-study`,
+                headline: `${matchedProject.title} — UX Case Study`,
+                name: `${matchedProject.displayTitle} — ${matchedProject.title} UX Case Study`,
+                description,
+                url: pageUrl,
+                image: new URL(
+                  withBase(
+                    matchedProject.heroImages?.src ?? 'assets/social-preview-1.jpg'
+                  ),
+                  window.location.href
+                ).href,
+                author: { '@id': `${homeUrl}#person` },
+                isPartOf: { '@id': `${homeUrl}#website` },
+              },
+              {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
+                  { '@type': 'ListItem', position: 2, name: matchedProject.displayTitle, item: pageUrl },
+                ],
+              },
+            ],
+          }
+        : {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebSite',
+                '@id': `${homeUrl}#website`,
+                name: SITE_NAME,
+                description: HOME_META.description,
+                url: homeUrl,
+              },
+              {
+                '@type': 'ProfilePage',
+                '@id': `${homeUrl}#profilepage`,
+                url: homeUrl,
+                name: SITE_NAME,
+                isPartOf: { '@id': `${homeUrl}#website` },
+                mainEntity: { '@id': `${homeUrl}#person` },
+              },
+              {
+                '@type': 'Person',
+                '@id': `${homeUrl}#person`,
+                name: 'Micah Samter',
+                jobTitle: 'UX Researcher & Designer',
+                url: homeUrl,
+                email: `mailto:${CONTACT_EMAIL}`,
+                image: ogImageUrl,
+                description:
+                  'UX Researcher and Designer in Atlanta, GA using ethnographic fieldwork, qualitative interviews, and usability testing to design accessible products.',
+                address: {
+                  '@type': 'PostalAddress',
+                  addressLocality: 'Atlanta',
+                  addressRegion: 'GA',
+                  addressCountry: 'US',
+                },
+                alumniOf: [
+                  { '@type': 'CollegeOrUniversity', name: 'Georgia State University' },
+                  { '@type': 'CollegeOrUniversity', name: 'Georgia Institute of Technology' },
+                ],
+                knowsAbout: [
+                  'UX Research',
+                  'Ethnographic Fieldwork',
+                  'Usability Testing',
+                  'Market Research',
+                  'Product Design',
+                  'UX/UI Design',
+                ],
+                sameAs: [
+                  'https://www.linkedin.com/in/micahsamter/',
+                  'https://github.com/msamter',
+                ],
+              },
+              {
+                '@type': 'CreativeWork',
+                '@id': `${new URL(withBase(PRIMARY_WORK_ROUTE), window.location.href).href}#case-study`,
+                name: 'WELLBE+ — Holistic Mental Health UX Case Study',
+                description: WELLBE_META.description,
+                url: new URL(withBase(PRIMARY_WORK_ROUTE), window.location.href).href,
+                image: new URL(withBase('assets/wellbe-work-1604.webp'), window.location.href).href,
+                author: { '@id': `${homeUrl}#person` },
+              },
+            ],
+          };
+
+      const script = existingLd ?? document.createElement('script');
+      script.id = structuredDataId;
+      script.setAttribute('type', 'application/ld+json');
+      script.textContent = JSON.stringify(schemaGraph);
+      if (!existingLd) document.head.appendChild(script);
     }
   }, [isHome, isNotFound, matchedProject, route]);
 
@@ -616,7 +699,7 @@ function AppContent() {
                   <Check size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                   <span>{toastMessage}</span>
                 </span>
-                <span className="hidden sm:inline-block h-3.5 w-px bg-hairline/50" aria-hidden="true" />
+                <span className="hidden sm:inline-block h-3.5 w-px bg-accent-fg/35" aria-hidden="true" />
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
                   onClick={() =>

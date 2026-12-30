@@ -204,8 +204,8 @@ ${urlEntries}
                 `<meta name="twitter:description" content="${workDescription}" />`
               )
               .replace(
-                /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-                `<script type="application/ld+json">\n${workJsonLd}\n    </script>`
+                /<script(?:\s+id="structured-data")?\s+type="application\/ld\+json">[\s\S]*?<\/script>/,
+                `<script id="structured-data" type="application/ld+json">\n${workJsonLd}\n    </script>`
               )
               .replace(
                 /<!--\s*<noscript>[\s\S]*?<\/noscript>\s*-->|<noscript>\s*<main[\s\S]*?<\/noscript>/,
