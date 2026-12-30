@@ -70,7 +70,7 @@ export interface CaseStudy extends CaseStudySummary {
 export const WELLBE_SLIDES: PhoneSlide[] = [
   {
     id: 'wellbe-live-1',
-    src: '/assets/wellbe-mockup-1.webp',
+    src: 'assets/wellbe-mockup-1.webp',
     title: 'Today / Quick Check-In',
     caption:
       'Calm dashboard with latest mood status and one-tap check-in tags.',
@@ -78,7 +78,7 @@ export const WELLBE_SLIDES: PhoneSlide[] = [
   },
   {
     id: 'wellbe-live-2',
-    src: '/assets/wellbe-mockup-2.webp',
+    src: 'assets/wellbe-mockup-2.webp',
     title: 'Instant Check-In (RULER Grid)',
     caption:
       'Full 16-emotion RULER grid across four quadrants for sub-3-second logging.',
@@ -86,7 +86,7 @@ export const WELLBE_SLIDES: PhoneSlide[] = [
   },
   {
     id: 'wellbe-live-3',
-    src: '/assets/wellbe-mockup-3.webp',
+    src: 'assets/wellbe-mockup-3.webp',
     title: 'Routines & Somatic Resets',
     caption:
       'Quick 1-8 min somatic resets with voice panic anchors and gratitude capture.',
@@ -94,7 +94,7 @@ export const WELLBE_SLIDES: PhoneSlide[] = [
   },
   {
     id: 'wellbe-live-4',
-    src: '/assets/wellbe-mockup-4.webp',
+    src: 'assets/wellbe-mockup-4.webp',
     title: 'Mood Log & Daily Timeline',
     caption:
       'Filterable history of check-ins with category counts and one-tap export.',
@@ -102,7 +102,7 @@ export const WELLBE_SLIDES: PhoneSlide[] = [
   },
   {
     id: 'wellbe-live-5',
-    src: '/assets/wellbe-mockup-5.webp',
+    src: 'assets/wellbe-mockup-5.webp',
     title: 'Trends & Biometric Analytics',
     caption:
       '7- and 30-day mood data, live biometrics, and a one-page therapist summary.',
@@ -110,7 +110,7 @@ export const WELLBE_SLIDES: PhoneSlide[] = [
   },
   {
     id: 'wellbe-live-6',
-    src: '/assets/wellbe-mockup-6.webp',
+    src: 'assets/wellbe-mockup-6.webp',
     title: 'WELLBE+ Coach & Wearable Sync',
     caption:
       'Reflections from local mood logs and Pixel Watch sleep, HRV, and heart rate.',

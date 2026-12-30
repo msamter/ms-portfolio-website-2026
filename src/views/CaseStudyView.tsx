@@ -15,10 +15,6 @@ interface CaseStudyViewProps {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const HERO_TRANSITION = { duration: 0.42, ease: EASE } as const;
-const HERO_PUSHUP_TRANSITION = {
-  duration: 1.25,
-  ease: [0.16, 1, 0.3, 1] as const,
-} as const;
 const SECTION_TRANSITION = { duration: 0.38, ease: EASE } as const;
 const SECTION_VIEWPORT = { once: true, amount: 'some' as const } as const;
 
@@ -37,13 +33,12 @@ const HeroSmartphoneShowcase: React.FC<{
   return (
     <section
       aria-label={`${projectTitle} showcase`}
-      className="relative z-0 flex min-h-[calc(100svh_-_3.625rem)] w-full flex-col items-center justify-center overflow-x-clip py-8 sm:min-h-0 sm:flex-row sm:py-0"
+      className="relative z-0 flex w-full flex-col items-center justify-center overflow-x-clip pt-4 pb-8 sm:min-h-0 sm:flex-row sm:py-0"
     >
       <m.div
-        initial={{ y: 88 }}
-        whileInView={{ y: 0 }}
-        viewport={SECTION_VIEWPORT}
-        transition={HERO_PUSHUP_TRANSITION}
+        initial={{ y: 16 }}
+        animate={{ y: 0 }}
+        transition={HERO_TRANSITION}
         className="relative w-[min(99vw,166svh,1780px)] shrink-0"
       >
         <img
@@ -122,12 +117,12 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
   return (
     <article ref={articleRef} className="relative w-full">
       <ReadingProgressBar targetRef={articleRef} />
-      {/* Case Study Hero Header — full viewing window on mobile; on sm+, positions top bezel of the 4 smartphones so the top half peeks above the fold */}
+      {/* Case Study Hero Header — balanced spacing on mobile so hero showcase peeks above the fold; on sm+, positions top bezel of the 4 smartphones */}
       <header
         className={
           project.heroImages?.src
-            ? 'relative z-10 mx-auto flex min-h-[calc(100svh_-_3.625rem)] max-w-[1100px] flex-col justify-center px-5 py-8 text-center sm:min-h-[max(200px,calc(100svh_-_3.625rem_-_min(99vw,166svh,1780px)_*_0.2257))] sm:px-10 sm:py-6'
-            : 'relative z-10 mx-auto flex min-h-[calc(100svh_-_3.625rem)] max-w-[1100px] flex-col justify-center px-5 py-8 text-center sm:min-h-[max(200px,calc(100svh_-_3.625rem_-_min(108vw,180svh,1920px)_*_0.2156))] sm:px-10 sm:py-6'
+            ? 'relative z-10 mx-auto flex max-w-[1100px] flex-col justify-center px-5 pt-10 pb-6 text-center sm:min-h-[max(200px,calc(100svh_-_3.625rem_-_min(99vw,166svh,1780px)_*_0.2257))] sm:px-10 sm:py-6'
+            : 'relative z-10 mx-auto flex max-w-[1100px] flex-col justify-center px-5 pt-10 pb-6 text-center sm:min-h-[max(200px,calc(100svh_-_3.625rem_-_min(108vw,180svh,1920px)_*_0.2156))] sm:px-10 sm:py-6'
         }
       >
         <m.div
@@ -159,11 +154,11 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
 
       {/* Structured Editorial Narrative Column (760px) */}
       <div className="relative z-10 mx-auto max-w-[760px] px-5 pt-0 sm:px-8 sm:pt-20">
-        {/* Four-Part Metadata Bar — full viewing window on mobile so Overview sits below the fold */}
-        <div className="-mx-1.5 flex min-h-[calc(100svh_-_3.625rem)] flex-col justify-center px-1.5 py-8 sm:mx-0 sm:block sm:min-h-0 sm:px-0 sm:py-0">
+        {/* Four-Part Metadata Bar */}
+        <div className="-mx-1.5 px-1.5 py-6 sm:mx-0 sm:block sm:px-0 sm:py-0">
           <section
             aria-label="Project Metadata"
-            className="grid grid-cols-1 gap-x-10 gap-y-8 border-y border-hairline py-10 sm:grid-cols-2 sm:gap-y-7 sm:py-8"
+            className="grid grid-cols-1 gap-x-10 gap-y-8 border-y border-hairline py-8 sm:grid-cols-2 sm:gap-y-7 sm:py-8"
           >
             <div>
               <h2 className="micro-label text-muted">ROLE</h2>
@@ -193,7 +188,7 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
         </div>
 
         {/* Narrative Sections */}
-        <div className="mt-4 -mx-2.5 space-y-7 sm:mt-14 sm:-mx-4 sm:space-y-10">
+        <div className="mt-6 -mx-2.5 space-y-7 sm:mt-14 sm:-mx-4 sm:space-y-10">
           {project.sections.map((section, sectionIdx) => {
             const sectionNumber = String(sectionIdx + 1).padStart(2, '0');
             const sectionLabel = section.kicker.replace(/^\d+\.\s*/, '');

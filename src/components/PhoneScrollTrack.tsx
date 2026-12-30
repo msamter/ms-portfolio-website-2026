@@ -43,22 +43,22 @@ const FRAME_ASPECT_CONFIG: Record<PhoneFrameAspect, AspectLayoutConfig> = {
     height: 974,
     radiusClass: 'rounded-[12%/5.55%]',
     stickyFigureWidth:
-      'w-full px-2 sm:w-[clamp(232px,calc((100svh-16.5rem)*450/974+2rem),340px)] sm:px-0',
+      'w-full px-3 sm:w-[clamp(232px,calc((100svh-16.5rem)*450/974+2rem),340px)] sm:px-0',
     stickyFrameBox:
       'aspect-[450/974] w-[min(100%,clamp(148px,calc((100svh-13.25rem)*450/974),330px))] sm:w-[clamp(148px,calc((100svh-16.5rem)*450/974),310px)] md:w-[clamp(148px,calc((100svh-16.5rem)*450/974),330px)]',
-    snapFigureWidth: 'w-[min(82vw,290px)] snap-center px-1 sm:w-[300px] sm:px-0 md:w-[320px]',
-    snapFrameBox: 'aspect-[450/974] w-full max-w-[270px] sm:w-[290px] md:w-[310px]',
+    snapFigureWidth: 'w-[min(82vw,290px)] snap-center px-1 sm:w-[292px] sm:px-0 md:w-[300px]',
+    snapFrameBox: 'aspect-[450/974] w-full max-w-[270px] sm:w-[282px] md:w-[290px]',
   },
   '740/1420': {
     width: 740,
     height: 1420,
     radiusClass: 'rounded-[11%/5.8%]',
     stickyFigureWidth:
-      'w-full px-2 sm:w-[clamp(240px,calc((100svh-16.5rem)*740/1420+2rem),340px)] sm:px-0',
+      'w-full px-3 sm:w-[clamp(240px,calc((100svh-16.5rem)*740/1420+2rem),340px)] sm:px-0',
     stickyFrameBox:
       'aspect-[740/1420] w-[min(100%,clamp(148px,calc((100svh-13.25rem)*740/1420),350px))] sm:w-[clamp(148px,calc((100svh-16.5rem)*740/1420),320px)] md:w-[clamp(148px,calc((100svh-16.5rem)*740/1420),340px)]',
-    snapFigureWidth: 'w-[min(84vw,300px)] snap-center px-1 sm:w-[320px] sm:px-0 md:w-[340px]',
-    snapFrameBox: 'aspect-[740/1420] w-full max-w-[280px] sm:w-[310px] md:w-[330px]',
+    snapFigureWidth: 'w-[min(84vw,300px)] snap-center px-1 sm:w-[300px] sm:px-0 md:w-[312px]',
+    snapFrameBox: 'aspect-[740/1420] w-full max-w-[280px] sm:w-[290px] md:w-[302px]',
   },
 };
 
@@ -68,9 +68,62 @@ function formatCounter(index: number, total: number): string {
   return `${current} / ${max}`;
 }
 
+/**
+ * Builds symmetric input/output plateau stops so each slide dwells centered
+ * in view before gliding smoothly to the next slide.
+ */
+function buildPlateauCurve(total: number, maxTranslateX: number): {
+  inputRange: number[];
+  outputRange: number[];
+} {
+  if (total <= 1 || maxTranslateX <= 0) {
+    return { inputRange: [0, 1], outputRange: [0, 0] };
+  }
+  const dwell = Math.min(0.06, 0.45 / total);
+  const segments = total - 1;
+  const glide = (1 - dwell * total) / segments;
+  const inputRange: number[] = [];
+  const outputRange: number[] = [];
+
+  for (let i = 0; i < total; i += 1) {
+    const start = i * (dwell + glide);
+    const end = i === total - 1 ? 1 : start + dwell;
+    const targetX = -(maxTranslateX * i) / segments;
+    inputRange.push(Number(start.toFixed(4)), Number(end.toFixed(4)));
+    outputRange.push(targetX, targetX);
+  }
+  return { inputRange, outputRange };
+}
+
 function resolveActiveSlideIndex(progress: number, total: number): number {
   if (total <= 1) return 0;
-  return Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
+  const dwell = Math.min(0.06, 0.45 / total);
+  const segments = total - 1;
+  const glide = (1 - dwell * total) / segments;
+
+  // Map raw scrollYProgress onto the same normalized [0, 1] plateau curve
+  // so the counter and dots stay locked to the centered slide.
+  let normalized = 1;
+  if (progress <= 0) {
+    normalized = 0;
+  } else if (progress < 1) {
+    for (let i = 0; i < total; i += 1) {
+      const dwellStart = i * (dwell + glide);
+      const dwellEnd = i === total - 1 ? 1 : dwellStart + dwell;
+      if (progress <= dwellEnd) {
+        normalized = i / segments;
+        break;
+      }
+      const nextDwellStart = (i + 1) * (dwell + glide);
+      if (progress < nextDwellStart) {
+        const t = (progress - dwellEnd) / glide;
+        normalized = (i + t) / segments;
+        break;
+      }
+    }
+  }
+
+  return Math.min(total - 1, Math.max(0, Math.round(normalized * segments)));
 }
 
 function useActiveSlideIndex(
@@ -158,9 +211,9 @@ const PhoneFrameCard: React.FC<{
         <div className={`relative mx-auto shrink-0 contain-layout ${frameBoxClass}`}>
           {failed ? (
             <div
-              className={`absolute inset-0 sm:inset-1.5 flex flex-col items-center justify-center ${config.radiusClass} border border-[#2A2926] bg-[#141517] px-5 text-center text-[#F4F1EC]`}
+              className={`absolute inset-0 sm:inset-1.5 flex flex-col items-center justify-center ${config.radiusClass} border border-hairline bg-surface px-5 text-center text-ink`}
             >
-              <p className="micro-label text-[#9E9A90]">
+              <p className="micro-label text-muted">
                 {formatCounter(index, total)}
               </p>
               <p className="mt-2 text-[0.90625rem] font-medium">{slide.title}</p>
@@ -391,7 +444,11 @@ const StickyPhoneScrollTrack: React.FC<{
       offset: [`start ${stickyTopPx}px`, 'end end'],
     });
 
-    const x = useTransform(scrollYProgress, [0, 1], [0, -maxTranslateX]);
+    const { inputRange, outputRange } = React.useMemo(
+      () => buildPlateauCurve(total, maxTranslateX),
+      [total, maxTranslateX]
+    );
+    const x = useTransform(scrollYProgress, inputRange, outputRange);
 
     return (
       <div
@@ -637,11 +694,27 @@ export const PhoneScrollTrack: React.FC<PhoneScrollTrackProps> = React.memo(
       setFailedImages((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
     }, []);
 
+    const useNativeSnapTrack = prefersReducedMotion || isShortViewport;
+    const prevSnapModeRef = useRef(useNativeSnapTrack);
+
+    useLayoutEffect(() => {
+      const wasSnap = prevSnapModeRef.current;
+      prevSnapModeRef.current = useNativeSnapTrack;
+      if (total === 0 || wasSnap === useNativeSnapTrack) return;
+
+      const el = sentinelRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 68;
+      // Only realign if the user is actively viewing/scrolled inside this carousel
+      if (rect.top < headerHeight && rect.bottom > headerHeight) {
+        window.scrollBy({ top: rect.top - headerHeight - 8, left: 0, behavior: 'auto' });
+      }
+    }, [total, useNativeSnapTrack]);
+
     if (total === 0) {
       return null;
     }
-
-    const useNativeSnapTrack = prefersReducedMotion || isShortViewport;
 
     return (
       <div ref={sentinelRef}>

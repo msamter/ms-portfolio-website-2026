@@ -110,6 +110,59 @@ ${urlEntries}
             const workTitle = 'WELLBE+ — UX Case Study | Micah Samter';
             const workDescription =
               'WELLBE+ UX research &amp; product design case study by Micah Samter: 50 surveys, 7 interviews, and a 22-app audit behind a holistic mental health app.';
+            const workJsonLd = JSON.stringify(
+              {
+                '@context': 'https://schema.org',
+                '@graph': [
+                  {
+                    '@type': 'WebSite',
+                    '@id': `${siteBaseUrl}#website`,
+                    name: 'Micah Samter — UX Researcher & Designer',
+                    url: siteBaseUrl,
+                  },
+                  {
+                    '@type': 'Person',
+                    '@id': `${siteBaseUrl}#person`,
+                    name: 'Micah Samter',
+                    jobTitle: 'UX Researcher & Designer',
+                    url: siteBaseUrl,
+                    sameAs: [
+                      'https://www.linkedin.com/in/micahsamter/',
+                      'https://github.com/msamter',
+                    ],
+                  },
+                  {
+                    '@type': 'Article',
+                    '@id': `${workUrl}#case-study`,
+                    headline: 'Holistic Mental Health (WELLBE+) — UX Case Study',
+                    name: 'WELLBE+ — Holistic Mental Health UX Case Study',
+                    description:
+                      'WELLBE+ UX research & product design case study by Micah Samter: 50 surveys, 7 interviews, and a 22-app audit behind a holistic mental health app.',
+                    url: workUrl,
+                    image: `${siteBaseUrl}assets/wellbe-work-1604.webp`,
+                    author: { '@id': `${siteBaseUrl}#person` },
+                    isPartOf: { '@id': `${siteBaseUrl}#website` },
+                  },
+                  {
+                    '@type': 'BreadcrumbList',
+                    itemListElement: [
+                      { '@type': 'ListItem', position: 1, name: 'Home', item: siteBaseUrl },
+                      { '@type': 'ListItem', position: 2, name: 'WELLBE+', item: workUrl },
+                    ],
+                  },
+                ],
+              },
+              null,
+              2
+            );
+            const workNoscript = `<noscript>
+      <main style="max-width:760px;margin:0 auto;padding:48px 24px;font-family:sans-serif;line-height:1.6;">
+        <h1>WELLBE+ — Holistic Mental Health UX Case Study</h1>
+        <p>Solo UX research and cross-device product design case study by Micah Samter: 50 survey respondents, 7 user interviews, and a 22-platform audit behind a low-friction mental health ecosystem across Wear OS, mobile, tablet, and desktop.</p>
+        <p><a href="${base}">Back to Home</a> · <a href="${base}assets/Micah-Samter-Resume-2026.pdf">Resume (PDF)</a></p>
+        <p>Contact: <a href="mailto:micah.samter@proton.me">micah.samter@proton.me</a> · <a href="https://www.linkedin.com/in/micahsamter/">LinkedIn</a> · <a href="https://github.com/msamter">GitHub</a></p>
+      </main>
+    </noscript>`;
 
             const workHtml = fs
               .readFileSync(indexHtmlPath, 'utf8')
@@ -149,6 +202,14 @@ ${urlEntries}
               .replace(
                 /<meta\s+name="twitter:description"[\s\S]*?\/>/,
                 `<meta name="twitter:description" content="${workDescription}" />`
+              )
+              .replace(
+                /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+                `<script type="application/ld+json">\n${workJsonLd}\n    </script>`
+              )
+              .replace(
+                /<!--\s*<noscript>[\s\S]*?<\/noscript>\s*-->|<noscript>\s*<main[\s\S]*?<\/noscript>/,
+                workNoscript
               );
 
             fs.writeFileSync(path.join(distDir, 'work.html'), workHtml, 'utf8');

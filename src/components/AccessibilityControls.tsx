@@ -16,6 +16,90 @@ interface DialogErrorBoundaryState {
   hasError: boolean;
 }
 
+const DialogErrorFallback: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const raf = window.requestAnimationFrame(() => {
+      closeRef.current?.focus();
+    });
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+        'button:not(:disabled):not([tabindex="-1"]), [href]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-end p-3 sm:items-center sm:justify-end sm:p-5">
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/35"
+      />
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="a11y-error-title"
+        aria-describedby="a11y-error-desc"
+        className="relative z-10 w-full max-w-[360px] rounded-[10px] border border-hairline bg-surface p-5 text-ink shadow-lg"
+      >
+        <h2 id="a11y-error-title" className="text-[1rem] font-semibold text-ink">
+          Could not load settings
+        </h2>
+        <p id="a11y-error-desc" className="mt-2 text-[0.875rem] leading-[1.5] text-ink-body">
+          The settings panel failed to load. Reload the page to fetch the latest version.
+        </p>
+        <div className="mt-4 flex items-center justify-end gap-3">
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[6px] border border-hairline bg-surface px-3.5 text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-ink hover:bg-stage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[6px] bg-accent-bg px-3.5 text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-accent-fg hover:bg-accent-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            Reload
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 class DialogErrorBoundary extends Component<DialogErrorBoundaryProps, DialogErrorBoundaryState> {
   state: DialogErrorBoundaryState = { hasError: false };
 
@@ -31,44 +115,7 @@ class DialogErrorBoundary extends Component<DialogErrorBoundaryProps, DialogErro
 
   render() {
     if (this.state.hasError && this.props.isOpen) {
-      return (
-        <div className="fixed inset-0 z-50 flex items-end justify-end p-3 sm:items-center sm:justify-end sm:p-5">
-          <div
-            aria-hidden="true"
-            onClick={this.props.onClose}
-            className="fixed inset-0 bg-black/35"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="a11y-error-title"
-            className="relative z-10 w-full max-w-[360px] rounded-[10px] border border-hairline bg-surface p-5 text-ink shadow-lg"
-          >
-            <h2 id="a11y-error-title" className="text-[1rem] font-semibold text-ink">
-              Could not load settings
-            </h2>
-            <p className="mt-2 text-[0.875rem] leading-[1.5] text-ink-body">
-              The settings panel failed to load. Reload the page to fetch the latest version.
-            </p>
-            <div className="mt-4 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={this.props.onClose}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[6px] border border-hairline bg-surface px-3.5 text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-ink hover:bg-stage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[6px] bg-accent-bg px-3.5 text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-accent-fg hover:bg-accent-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-              >
-                Reload
-              </button>
-            </div>
-          </div>
-        </div>
-      );
+      return <DialogErrorFallback onClose={this.props.onClose} />;
     }
     return this.props.children;
   }

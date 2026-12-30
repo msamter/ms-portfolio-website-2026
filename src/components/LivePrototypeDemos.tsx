@@ -263,7 +263,7 @@ const DemoUtilityBar: React.FC<DemoUtilityBarProps> = React.memo(
             type="button"
             onClick={onReset}
             aria-label={resetAriaLabel}
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[0.6875rem] sm:text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[0.6875rem] sm:text-[0.71875rem] font-semibold uppercase tracking-[0.08em] text-ink transition-opacity duration-150 hover:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
             <span>Reset Demo</span>

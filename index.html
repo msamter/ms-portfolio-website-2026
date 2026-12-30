@@ -151,10 +151,10 @@
       href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;900&display=swap"
     />
     <link
+      id="google-fonts-heebo"
       href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;900&display=swap"
       rel="stylesheet"
       media="print"
-      onload="this.onload=null;this.media='all'"
     />
     <noscript>
       <link
@@ -175,6 +175,20 @@
     </style>
     <script>
       (function () {
+        var heeboLink = document.getElementById('google-fonts-heebo');
+        if (heeboLink) {
+          if (heeboLink.sheet) {
+            heeboLink.media = 'all';
+          } else {
+            heeboLink.addEventListener(
+              'load',
+              function () {
+                heeboLink.media = 'all';
+              },
+              { once: true }
+            );
+          }
+        }
         var base = '%BASE_URL%';
         var path = window.location.pathname || '/';
         if (base !== '/' && path.indexOf(base) === 0) {

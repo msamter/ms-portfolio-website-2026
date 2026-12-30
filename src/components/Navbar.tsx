@@ -172,7 +172,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 )}
                 <a
                   href={withBase(item.path)}
-                  aria-current={active ? 'page' : undefined}
+                  aria-current={item.path === WORK_ROUTE && active ? 'page' : undefined}
                   onClick={(e) => handleLinkClick(e, item.path, 'navbar_desktop')}
                   onAuxClick={(e) => {
                     if (e.button === 1 && item.path === WORK_ROUTE) {
@@ -230,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                     key={item.path}
                     href={withBase(item.path)}
                     data-a11y-link-card="true"
-                    aria-current={active ? 'page' : undefined}
+                    aria-current={item.path === WORK_ROUTE && active ? 'page' : undefined}
                     onClick={(e) => handleLinkClick(e, item.path, 'navbar_mobile')}
                     onAuxClick={(e) => {
                       if (e.button === 1 && item.path === WORK_ROUTE) {

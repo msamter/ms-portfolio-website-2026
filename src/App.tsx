@@ -541,14 +541,27 @@ function AppContent() {
               >
                 {isHome && (
                   <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-                    <HomeView onNavigate={navigate} />
+                    <RouteErrorBoundary resetKey={route} onNavigateHome={() => navigate('/')}>
+                      <HomeView onNavigate={navigate} />
+                    </RouteErrorBoundary>
                   </main>
                 )}
 
                 {matchedProject && (
                   <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
                     <RouteErrorBoundary resetKey={route} onNavigateHome={() => navigate('/')}>
-                      <Suspense fallback={<div className="min-h-dvh" />}>
+                      <Suspense
+                        fallback={
+                          <div
+                            role="status"
+                            aria-live="polite"
+                            aria-busy="true"
+                            className="flex min-h-[60dvh] items-center justify-center px-5 text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-muted"
+                          >
+                            Loading case study...
+                          </div>
+                        }
+                      >
                         <CaseStudyView slug={matchedProject.slug} onNavigate={navigate} />
                       </Suspense>
                     </RouteErrorBoundary>
@@ -557,7 +570,20 @@ function AppContent() {
 
                 {isNotFound && (
                   <RouteErrorBoundary resetKey={route} onNavigateHome={() => navigate('/')}>
-                    <Suspense fallback={<div id="main-content" tabIndex={-1} className="min-h-dvh focus:outline-none" />}>
+                    <Suspense
+                      fallback={
+                        <main
+                          id="main-content"
+                          tabIndex={-1}
+                          role="status"
+                          aria-live="polite"
+                          aria-busy="true"
+                          className="flex min-h-dvh items-center justify-center px-5 text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-muted focus:outline-none"
+                        >
+                          Loading...
+                        </main>
+                      }
+                    >
                       <NotFoundView onNavigate={navigate} />
                     </Suspense>
                   </RouteErrorBoundary>
@@ -572,12 +598,14 @@ function AppContent() {
 
           <AccessibilityControls />
 
+          <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {toastVisible ? toastMessage : ''}
+          </div>
+
           {/* Quiet Editorial Email Toast */}
           <AnimatePresence>
             {toastVisible && (
               <m.div
-                role="status"
-                aria-live="polite"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8 }}
@@ -627,7 +655,19 @@ function AppContent() {
 export default function App() {
   return (
     <AccessibilityProvider>
-      <AppContent />
+      <RouteErrorBoundary
+        resetKey="root"
+        onNavigateHome={() => {
+          try {
+            window.history.pushState({}, '', withBase('/'));
+          } catch {
+            // Ignore history restrictions in sandboxed frames
+          }
+          window.location.assign(withBase('/'));
+        }}
+      >
+        <AppContent />
+      </RouteErrorBoundary>
     </AccessibilityProvider>
   );
 }
