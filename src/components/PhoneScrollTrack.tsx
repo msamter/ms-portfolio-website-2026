@@ -45,9 +45,9 @@ const FRAME_ASPECT_CONFIG: Record<PhoneFrameAspect, AspectLayoutConfig> = {
     stickyFigureWidth:
       'w-full px-3 sm:w-[clamp(232px,calc((100svh-16.5rem)*450/974+2rem),340px)] sm:px-0',
     stickyFrameBox:
-      'aspect-[450/974] w-[min(100%,clamp(148px,calc((100svh-13.25rem)*450/974),330px))] sm:w-[clamp(148px,calc((100svh-16.5rem)*450/974),310px)] md:w-[clamp(148px,calc((100svh-16.5rem)*450/974),330px)]',
-    snapFigureWidth: 'w-[min(82vw,290px)] snap-center px-1 sm:w-[292px] sm:px-0 md:w-[300px]',
-    snapFrameBox: 'aspect-[450/974] w-full max-w-[270px] sm:w-[282px] md:w-[290px]',
+      'aspect-[450/974] w-[min(100%,clamp(120px,calc((100svh-16rem)*450/974),330px))] sm:w-[clamp(148px,calc((100svh-16.5rem)*450/974),310px)] md:w-[clamp(148px,calc((100svh-16.5rem)*450/974),330px)]',
+    snapFigureWidth: 'w-full max-w-[290px] snap-center px-1 sm:w-[292px] sm:px-0 md:w-[300px]',
+    snapFrameBox: 'aspect-[450/974] w-full max-w-[min(100%,260px)] sm:w-[282px] md:w-[290px]',
   },
   '740/1420': {
     width: 740,
@@ -56,9 +56,9 @@ const FRAME_ASPECT_CONFIG: Record<PhoneFrameAspect, AspectLayoutConfig> = {
     stickyFigureWidth:
       'w-full px-3 sm:w-[clamp(240px,calc((100svh-16.5rem)*740/1420+2rem),340px)] sm:px-0',
     stickyFrameBox:
-      'aspect-[740/1420] w-[min(100%,clamp(148px,calc((100svh-13.25rem)*740/1420),350px))] sm:w-[clamp(148px,calc((100svh-16.5rem)*740/1420),320px)] md:w-[clamp(148px,calc((100svh-16.5rem)*740/1420),340px)]',
-    snapFigureWidth: 'w-[min(84vw,300px)] snap-center px-1 sm:w-[300px] sm:px-0 md:w-[312px]',
-    snapFrameBox: 'aspect-[740/1420] w-full max-w-[280px] sm:w-[290px] md:w-[302px]',
+      'aspect-[740/1420] w-[min(100%,clamp(120px,calc((100svh-16rem)*740/1420),350px))] sm:w-[clamp(148px,calc((100svh-16.5rem)*740/1420),320px)] md:w-[clamp(148px,calc((100svh-16.5rem)*740/1420),340px)]',
+    snapFigureWidth: 'w-full max-w-[300px] snap-center px-1 sm:w-[300px] sm:px-0 md:w-[312px]',
+    snapFrameBox: 'aspect-[740/1420] w-full max-w-[min(100%,270px)] sm:w-[290px] md:w-[302px]',
   },
 };
 
@@ -123,7 +123,7 @@ function resolveActiveSlideIndex(progress: number, total: number): number {
     }
   }
 
-  return Math.min(total - 1, Math.max(0, Math.round(normalized * segments)));
+  return Math.min(total - 1, Math.max(0, Math.floor(normalized * segments + 0.35)));
 }
 
 function useActiveSlideIndex(
@@ -152,10 +152,11 @@ function useActiveSlideIndex(
  * sticky vertical-to-horizontal stage would be too short, switching cleanly to
  * native horizontal swipe scrolling instead.
  */
-function useCompactViewportHeight(): boolean {
+function useCompactViewportHeight(enlargedReadingMode: boolean): boolean {
+  const mediaQuery = enlargedReadingMode ? '(max-height: 620px)' : '(max-height: 520px)';
   const [isShort, setIsShort] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(max-height: 520px)').matches
+      ? window.matchMedia(mediaQuery).matches
       : false
   );
 
@@ -163,12 +164,12 @@ function useCompactViewportHeight(): boolean {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
       return;
     }
-    const query = window.matchMedia('(max-height: 520px)');
+    const query = window.matchMedia(mediaQuery);
     const handleChange = (event: MediaQueryListEvent) => setIsShort(event.matches);
     setIsShort(query.matches);
     query.addEventListener('change', handleChange);
     return () => query.removeEventListener('change', handleChange);
-  }, []);
+  }, [mediaQuery]);
 
   return isShort;
 }
@@ -240,7 +241,7 @@ const PhoneFrameCard: React.FC<{
         </div>
 
         {/* Screen Title & Brief Caption */}
-        <figcaption className="mt-2.5 w-full max-w-[34ch] px-1 text-center sm:mt-3.5">
+        <figcaption className="mt-2.5 w-full max-w-[min(100%,34ch)] px-1 text-center sm:mt-3.5">
           <p className="text-[0.875rem] font-medium leading-[1.3] tracking-[-0.01em] text-ink sm:text-[0.9375rem]">
             <span className="mr-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted tabular-nums">
               {slideNumber}
@@ -333,7 +334,7 @@ const ScrollSequenceDots: React.FC<{
   return (
     <div
       aria-hidden="true"
-      className="flex items-center justify-center gap-2 px-4 sm:gap-2.5 sm:px-6"
+      className="flex shrink-0 items-center justify-center gap-2 px-4 sm:gap-2.5 sm:px-6"
     >
       {slides.map((slide, idx) => {
         const isCurrent = idx === activeIndex;
@@ -460,17 +461,17 @@ const StickyPhoneScrollTrack: React.FC<{
         {/* Sticky Stage Wrapper aligns cleanly below the responsive sticky navbar */}
         <div
           ref={stickyStageRef}
-          className="sticky top-[3.75rem] h-[calc(100svh-3.75rem)] w-full pb-2 sm:top-[4.375rem] sm:h-[calc(100svh-4.375rem)] sm:pb-3"
+          className="sticky top-[4.25rem] h-[calc(100svh-4.25rem)] w-full pb-2 sm:top-[4.375rem] sm:h-[calc(100svh-4.375rem)] sm:pb-3"
         >
-          <div className="flex h-full w-full flex-col justify-between overflow-hidden rounded-[8px] border border-hairline bg-stage py-3 sm:py-5">
+          <div className="flex h-full w-full flex-col gap-2 overflow-hidden rounded-[8px] border border-hairline bg-stage py-3 sm:gap-3 sm:py-5">
             {/* Top Counter & Scroll Cue */}
-            <div className="px-4 sm:px-6">
-              <div className="flex items-center justify-between gap-4">
+            <div className="shrink-0 px-3 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <ScrollCounterBadge
                   scrollYProgress={scrollYProgress}
                   total={total}
                 />
-                <span className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted whitespace-nowrap">
+                <span className="text-[0.625rem] min-[360px]:text-[0.6875rem] font-medium uppercase tracking-[0.06em] min-[360px]:tracking-[0.08em] text-muted">
                   Scroll to explore
                 </span>
               </div>
@@ -479,7 +480,7 @@ const StickyPhoneScrollTrack: React.FC<{
             {/* Horizontal Clipping Viewport + GPU-Composited Sliding Track */}
             <div
               ref={stageViewportRef}
-              className="my-auto w-full overflow-hidden py-1 sm:py-2.5"
+              className="flex min-h-0 w-full flex-1 items-center overflow-hidden py-1 sm:py-2"
             >
               <m.div
                 ref={railRef}
@@ -639,7 +640,8 @@ export const PhoneScrollTrack: React.FC<PhoneScrollTrackProps> = React.memo(
   }) => {
     const { settings, systemReducedMotion } = useAccessibilitySettings();
     const prefersReducedMotion = systemReducedMotion || settings.reduceMotion;
-    const isShortViewport = useCompactViewportHeight();
+    const enlargedReadingMode = settings.textScale !== '100' || settings.readingSpacing;
+    const isShortViewport = useCompactViewportHeight(enlargedReadingMode);
     const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
     const [isNearViewport, setIsNearViewport] = useState(false);
     const [isActiveViewport, setIsActiveViewport] = useState(false);

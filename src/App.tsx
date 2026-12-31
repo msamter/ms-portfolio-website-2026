@@ -2,7 +2,7 @@ import { Component, type ErrorInfo, type ReactNode, Suspense, lazy, useCallback,
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
-import { Check, Mail, RotateCcw } from 'lucide-react';
+import { Check, Mail, RotateCcw, X } from 'lucide-react';
 import { CONTACT_EMAIL, PROJECT_SUMMARIES } from './data/projects';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -693,39 +693,55 @@ function AppContent() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8 }}
                 transition={TOAST_TRANSITION}
-                className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border border-hairline bg-accent-bg px-4 py-2.5 text-[0.78125rem] text-accent-fg shadow-md lg:bottom-[calc(1.25rem+env(safe-area-inset-bottom))]"
+                className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 border border-hairline bg-accent-bg px-3.5 py-2 text-[0.78125rem] text-accent-fg shadow-md lg:bottom-[calc(1.25rem+env(safe-area-inset-bottom))]"
               >
-                <span className="inline-flex items-center gap-2 break-all sm:whitespace-nowrap">
+                <span className="inline-flex items-center gap-2 break-words text-center sm:whitespace-nowrap">
                   <Check size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                   <span>{toastMessage}</span>
                 </span>
                 <span className="hidden sm:inline-block h-3.5 w-px bg-accent-fg/35" aria-hidden="true" />
-                <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  onClick={() =>
-                    trackExternalLinkClick({
-                      label: 'Open Mail',
-                      url: `mailto:${CONTACT_EMAIL}`,
-                      location: 'email_toast',
-                      category: 'contact',
-                      interaction: 'open',
-                    })
-                  }
-                  onAuxClick={(e) => {
-                    if (e.button !== 1) return;
-                    trackExternalLinkClick({
-                      label: 'Open Mail',
-                      url: `mailto:${CONTACT_EMAIL}`,
-                      location: 'email_toast',
-                      category: 'contact',
-                      interaction: 'open',
-                    });
-                  }}
-                  className="inline-flex min-h-[44px] -my-2 items-center gap-1.5 whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-accent-fg/85 hover:text-accent-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-fg"
-                >
-                  <Mail size={12} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Open Mail</span>
-                </a>
+                <div className="inline-flex items-center gap-2">
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    onClick={() =>
+                      trackExternalLinkClick({
+                        label: 'Open Mail',
+                        url: `mailto:${CONTACT_EMAIL}`,
+                        location: 'email_toast',
+                        category: 'contact',
+                        interaction: 'open',
+                      })
+                    }
+                    onAuxClick={(e) => {
+                      if (e.button !== 1) return;
+                      trackExternalLinkClick({
+                        label: 'Open Mail',
+                        url: `mailto:${CONTACT_EMAIL}`,
+                        location: 'email_toast',
+                        category: 'contact',
+                        interaction: 'open',
+                      });
+                    }}
+                    className="inline-flex min-h-[44px] -my-2 items-center gap-1.5 whitespace-nowrap text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-accent-fg/85 hover:text-accent-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-fg"
+                  >
+                    <Mail size={12} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Open Mail</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (toastTimerRef.current !== null) {
+                        window.clearTimeout(toastTimerRef.current);
+                        toastTimerRef.current = null;
+                      }
+                      setToastVisible(false);
+                    }}
+                    aria-label="Dismiss notification"
+                    className="inline-flex min-h-[44px] min-w-[44px] -my-2 -mr-2 items-center justify-center text-accent-fg/80 transition-colors duration-150 hover:text-accent-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-fg"
+                  >
+                    <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </div>
               </m.div>
             )}
           </AnimatePresence>

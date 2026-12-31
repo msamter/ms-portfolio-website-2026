@@ -575,8 +575,8 @@ export const CaseStudyView: React.FC<CaseStudyViewProps> = ({
                 ) : (
                   <m.section
                     aria-labelledby={`${project.slug}-${section.id}`}
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={{ y: 10 }}
+                    whileInView={{ y: 0 }}
                     viewport={SECTION_VIEWPORT}
                     transition={SECTION_TRANSITION}
                     className={sectionClasses}

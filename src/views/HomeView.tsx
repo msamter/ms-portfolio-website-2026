@@ -207,8 +207,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
 
           <m.div
             id="about"
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 14 }}
+            whileInView={{ y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={HERO_TRANSITION}
             className="scroll-mt-16 pt-14 sm:scroll-mt-20 sm:pt-16"
@@ -242,8 +242,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           {/* About Section */}
           <m.section
             aria-labelledby="about-heading"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 12 }}
+            whileInView={{ y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={SECTION_TRANSITION}
           >
@@ -269,8 +269,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           {/* Q&A Section */}
           <m.section
             aria-labelledby="qa-heading"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 12 }}
+            whileInView={{ y: 0 }}
             viewport={VIEWPORT_ONCE}
             transition={SECTION_TRANSITION}
           >
